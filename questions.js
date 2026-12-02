@@ -366,5 +366,221 @@ const QUESTIONS = [
         "consequence": "James active une application TOTP. Quand un pirate découvre son mot de passe, il reste bloqué sans le code."
       }
     ]
+  },
+  {
+    "id": "q16",
+    "texte": "Henri vient d’activer l’A2F sur son compte Proton Pass. Il veut enregistrer ses codes de secours dans une note de son coffre, pour tout avoir au même endroit. Que dites-vous à Henri ?",
+    "reponses": [
+      {
+        "id": "a",
+        "texte": "« Range-les hors du coffre, par exemple imprimés dans un endroit sûr : s’ils sont dedans, tu ne pourras pas les utiliser le jour où tu perds l’accès au coffre. »",
+        "correcte": true,
+        "consequence": "Henri imprime ses codes et les range dans son classeur. Le jour où son téléphone tombe en panne, il se reconnecte avec un code de secours en quelques minutes."
+      },
+      {
+        "id": "b",
+        "texte": "« Oui, garde-les dans une note du coffre, c’est le plus pratique. »",
+        "correcte": false,
+        "consequence": "Henri perd son téléphone et ne peut plus ouvrir son compte. Ses codes de secours sont dans le coffre, verrouillé derrière la même A2F : il ne peut pas les utiliser."
+      },
+      {
+        "id": "c",
+        "texte": "« Prends-les en photo avec ton téléphone. »",
+        "correcte": false,
+        "consequence": "La photo se copie dans la galerie et se synchronise en ligne. Quand le téléphone est volé, les codes partent avec lui."
+      }
+    ]
+  },
+  {
+    "id": "q17",
+    "texte": "Marion ouvre l’application Proton Pass, copie son mot de passe puis le colle à la main sur chaque site. Elle n’utilise pas l’extension du navigateur. Que dites-vous à Marion ?",
+    "reponses": [
+      {
+        "id": "a",
+        "texte": "« Continue comme ça, c’est le plus sûr. »",
+        "correcte": false,
+        "consequence": "Le mot de passe copié reste dans le presse-papiers, où d’autres programmes peuvent le lire. Un jour, Marion le colle sur un faux site sans que rien ne l’avertisse."
+      },
+      {
+        "id": "b",
+        "texte": "« N’installe pas l’extension, elle est risquée. »",
+        "correcte": false,
+        "consequence": "Marion continue à tout copier à la main. Sur un faux site, rien ne l’avertit que l’adresse est fausse, et elle y colle son mot de passe."
+      },
+      {
+        "id": "c",
+        "texte": "« Installe l’extension, connecte-la et épingle-la dans le navigateur : elle remplit les champs seulement sur le bon site. »",
+        "correcte": true,
+        "consequence": "Marion se connecte en un clic. Quand un faux site apparaît, l’extension ne remplit rien et Marion comprend tout de suite que quelque chose cloche."
+      }
+    ]
+  },
+  {
+    "id": "q18",
+    "texte": "James a installé l’application Proton Pass sur son téléphone, mais il n’a défini aucun verrouillage : l’application s’ouvre directement. Que dites-vous à James ?",
+    "reponses": [
+      {
+        "id": "a",
+        "texte": "« Active le verrouillage par code PIN ou par biométrie : si quelqu’un a ton téléphone en main, il ne pourra pas ouvrir ton coffre. »",
+        "correcte": true,
+        "consequence": "James active l’empreinte digitale. Quand il prête son téléphone à un collègue, l’application reste fermée et personne ne voit ses mots de passe."
+      },
+      {
+        "id": "b",
+        "texte": "« Pas besoin, ton téléphone est déjà verrouillé. »",
+        "correcte": false,
+        "consequence": "James prête son téléphone déverrouillé pour une photo. Le collègue ouvre l’application, et tout le coffre est lisible."
+      },
+      {
+        "id": "c",
+        "texte": "« Mets un code facile comme 0000, ce sera plus rapide. »",
+        "correcte": false,
+        "consequence": "Un code évident se devine en quelques essais. Un collègue ouvre le coffre de James en tapant 0000."
+      }
+    ]
+  },
+  {
+    "id": "q19",
+    "texte": "Karine se connecte à un site depuis son téléphone : elle ouvre Proton Pass, copie le mot de passe, change d’application et le colle. C’est long et elle abandonne parfois. Que dites-vous à Karine ?",
+    "reponses": [
+      {
+        "id": "a",
+        "texte": "« Apprends-les par cœur, ce sera plus rapide. »",
+        "correcte": false,
+        "consequence": "Karine retient quelques mots de passe, les réutilise sur d’autres sites, et l’un d’eux fuite."
+      },
+      {
+        "id": "b",
+        "texte": "« Définis Proton Pass comme service de remplissage automatique du téléphone : les identifiants se remplissent directement dans le site ou l’application. »",
+        "correcte": true,
+        "consequence": "Karine active le remplissage automatique dans les réglages. Elle se connecte en un geste, après son code PIN ou son empreinte, sans copier-coller."
+      },
+      {
+        "id": "c",
+        "texte": "« Enregistre-les dans le navigateur du téléphone. »",
+        "correcte": false,
+        "consequence": "Les mots de passe se retrouvent dans le navigateur, une cible fréquente des logiciels voleurs d’identifiants. Karine a désormais deux endroits à protéger."
+      }
+    ]
+  },
+  {
+    "id": "q20",
+    "texte": "Arthur ajoute à la main un identifiant dans son coffre : il écrit le nom du site, invente le mot de passe « Printemps2024 » et laisse vide l’adresse du site. Que dites-vous à Arthur ?",
+    "reponses": [
+      {
+        "id": "a",
+        "texte": "« C’est bon, c’est facile à retenir. »",
+        "correcte": false,
+        "consequence": "Le mot de passe est prévisible : un attaquant le trouve avec les variantes de saison classiques. Et sans adresse, l’extension ne propose jamais l’identifiant."
+      },
+      {
+        "id": "b",
+        "texte": "« Garde ce mot de passe, mais ajoute l’adresse du site. »",
+        "correcte": false,
+        "consequence": "L’extension reconnaît maintenant le site, mais le mot de passe reste devinable. Un attaquant le trouve parmi les combinaisons les plus courantes."
+      },
+      {
+        "id": "c",
+        "texte": "« Utilise le générateur pour créer un mot de passe long et unique, et note l’adresse exacte du site. »",
+        "correcte": true,
+        "consequence": "Arthur génère un mot de passe de vingt caractères. L’extension le propose seule sur le bon site, et personne ne peut le deviner."
+      }
+    ]
+  },
+  {
+    "id": "q21",
+    "texte": "James reçoit chaque jour des spams sur l’alias Proton Pass créé pour une inscription à une newsletter. Il veut les arrêter. Que dites-vous à James ?",
+    "reponses": [
+      {
+        "id": "a",
+        "texte": "« Désactive l’alias plutôt que de le supprimer : les e-mails s’arrêtent, et tu pourras le réactiver au besoin. »",
+        "correcte": true,
+        "consequence": "James désactive l’alias en un clic et les spams s’arrêtent. Deux mois plus tard, il le réactive pour récupérer l’accès à son compte sur ce site."
+      },
+      {
+        "id": "b",
+        "texte": "« Supprime l’alias définitivement. »",
+        "correcte": false,
+        "consequence": "L’alias disparaît pour toujours. Deux mois plus tard, James doit réinitialiser son compte sur ce site : l’e-mail est envoyé à une adresse qui n’existe plus."
+      },
+      {
+        "id": "c",
+        "texte": "« Ignore les spams, ils finiront par s’arrêter. »",
+        "correcte": false,
+        "consequence": "Les messages continuent d’arriver chaque jour. Un jour, James ouvre un e-mail d’hameçonnage noyé dans le lot."
+      }
+    ]
+  },
+  {
+    "id": "q22",
+    "texte": "Marion hésite à utiliser une passkey : « Ce n’est qu’un mot de passe de plus à retenir. » Que dites-vous à Marion ?",
+    "reponses": [
+      {
+        "id": "a",
+        "texte": "« Oui, choisis-en une facile à retenir. »",
+        "correcte": false,
+        "consequence": "Marion cherche un secret facile à retenir pour la passkey et finit par réutiliser un ancien mot de passe. Elle n’a rien gagné en sécurité."
+      },
+      {
+        "id": "b",
+        "texte": "« Non : une passkey ne se retient pas. Elle est liée au site et enregistrée dans ton coffre, donc un faux site ne peut pas la recevoir. »",
+        "correcte": true,
+        "consequence": "Marion crée une passkey. Elle se connecte sans rien taper, et sur un faux site, la passkey ne se propose même pas."
+      },
+      {
+        "id": "c",
+        "texte": "« Garde ton mot de passe et refuse les passkeys, ce n’est pas fiable. »",
+        "correcte": false,
+        "consequence": "Le mot de passe reste exposé à l’hameçonnage. Un faux site le récupère, et Marion ne s’en aperçoit qu’après coup."
+      }
+    ]
+  },
+  {
+    "id": "q23",
+    "texte": "Henri vient de créer une passkey sur un site de démonstration et veut passer à autre chose. Que dites-vous à Henri ?",
+    "reponses": [
+      {
+        "id": "a",
+        "texte": "« Elle est créée, donc c’est sûr qu’elle fonctionne. »",
+        "correcte": false,
+        "consequence": "Un mois plus tard, la connexion par passkey échoue. Henri ne l’avait jamais testée et doit passer par la récupération de son compte."
+      },
+      {
+        "id": "b",
+        "texte": "« Supprime tout de suite l’ancien mot de passe du compte. »",
+        "correcte": false,
+        "consequence": "Henri supprime le mot de passe avant d’avoir testé la passkey. Elle ne fonctionne pas, et il est bloqué hors de son compte."
+      },
+      {
+        "id": "c",
+        "texte": "« Déconnecte-toi puis reconnecte-toi avec la passkey, pour vérifier qu’elle fonctionne. »",
+        "correcte": true,
+        "consequence": "Henri se reconnecte en un geste avec sa passkey. Il sait qu’elle fonctionne avant de changer quoi que ce soit."
+      }
+    ]
+  },
+  {
+    "id": "q24",
+    "texte": "Karine ouvre Pass Monitor : il signale un mot de passe apparu dans une fuite de données, plusieurs mots de passe réutilisés et quelques mots de passe faibles. Que dites-vous à Karine ?",
+    "reponses": [
+      {
+        "id": "a",
+        "texte": "« Commence par le mot de passe compromis, surtout s’il protège un compte important, puis traite les réutilisés et enfin les faibles. »",
+        "correcte": true,
+        "consequence": "Karine change d’abord le mot de passe fuité, puis les réutilisés. Pass Monitor se vide peu à peu, et le plus gros risque disparaît en premier."
+      },
+      {
+        "id": "b",
+        "texte": "« Commence par les mots de passe faibles, ce sont les plus nombreux. »",
+        "correcte": false,
+        "consequence": "Karine passe l’après-midi sur des comptes sans enjeu, pendant que le mot de passe fuité reste utilisable. Un attaquant s’en sert avant elle."
+      },
+      {
+        "id": "c",
+        "texte": "« Ignore Pass Monitor, il se trompe souvent. »",
+        "correcte": false,
+        "consequence": "Les alertes s’accumulent sans être lues. Le mot de passe fuité reste en place, et le compte est piraté quelques semaines plus tard."
+      }
+    ]
   }
 ];

@@ -59,5 +59,41 @@ const EXPLICATIONS = {
 
   "q15-a": "Le SMS est l'un des moyens de double authentification les moins sûrs : un attaquant peut détourner le numéro (SIM swapping) et recevoir les codes. Mieux vaut une application TOTP ou une clé de sécurité.",
   "q15-b": "Un mot de passe seul peut fuiter lors d'un hameçonnage ou d'une fuite de données. Sans seconde preuve d'identité, l'attaquant entre directement. La double authentification ajoute un obstacle même quand le mot de passe est connu.",
-  "q15-c": "Une application TOTP génère des codes sur l'appareil, et une clé de sécurité physique résiste encore mieux à l'hameçonnage. Ces deux méthodes ne dépendent pas du réseau téléphonique, contrairement au SMS qui peut être détourné. Même si le mot de passe fuite, le compte reste protégé."
+  "q15-c": "Une application TOTP génère des codes sur l'appareil, et une clé de sécurité physique résiste encore mieux à l'hameçonnage. Ces deux méthodes ne dépendent pas du réseau téléphonique, contrairement au SMS qui peut être détourné. Même si le mot de passe fuite, le compte reste protégé.",
+
+  "q16-a": "Les codes de secours servent le jour où l’on n’a plus accès à son compte ou à son téléphone. S’ils sont rangés dans le coffre, ils sont protégés par la même A2F que l’on cherche à contourner, donc inutilisables à ce moment-là. Il faut les ranger hors de Proton Pass, par exemple sur papier dans un endroit sûr.",
+  "q16-b": "Un code de secours placé dans le coffre est enfermé derrière la porte qu’il doit ouvrir. Si l’accès au compte est perdu, le code l’est aussi. Un contrôle simple : une recherche « secours » dans le coffre ne doit rien renvoyer.",
+  "q16-c": "Une photo se copie dans la galerie et souvent dans le nuage, et elle se trouve sur le même téléphone que l’application d’authentification. Perdre le téléphone, c’est alors tout perdre en même temps. Les codes doivent être rangés ailleurs, hors de l’appareil.",
+
+  "q17-a": "Copier-coller un mot de passe le fait passer par le presse-papiers, que d’autres programmes peuvent lire. Surtout, rien ne vérifie l’adresse du site avant de coller. L’extension, elle, ne remplit que sur le site enregistré.",
+  "q17-b": "L’extension n’est pas un risque : c’est une aide contre l’hameçonnage, car elle ne remplit rien sur un faux site. Sans elle, il faut juger seul si l’adresse est la bonne, ce qui est difficile quand la page est une copie parfaite.",
+  "q17-c": "Une extension installée, connectée et épinglée est le moyen le plus simple de remplir ses identifiants en un clic. Elle compare l’adresse du site avec celle du coffre et ne propose rien si elles diffèrent. Son silence est donc aussi un signal d’alerte.",
+
+  "q18-a": "Sans code PIN ni biométrie, quiconque tient le téléphone ouvert peut lire tous les mots de passe. Le verrouillage de l’application ajoute une barrière en plus de celle de l’écran. Il protège le coffre quand le téléphone est prêté, perdu ou volé déverrouillé.",
+  "q18-b": "Le verrouillage de l’écran ne protège plus dès que le téléphone est déverrouillé ou prêté. L’application a son propre verrouillage, qui garde le coffre fermé dans ces cas. Il faut l’activer séparément.",
+  "q18-c": "Un code comme 0000 ou 1234 est le premier qu’un curieux essaie. Un verrou facile à deviner n’en est presque pas un. Mieux vaut la biométrie, ou un code qui n’est pas évident.",
+
+  "q19-a": "Retenir ses mots de passe par cœur pousse à en choisir de simples et à les réutiliser. Une seule fuite suffit alors à ouvrir plusieurs comptes. Le gestionnaire est justement fait pour retenir à la place de l’utilisateur.",
+  "q19-b": "Définir Proton Pass comme service de remplissage automatique permet de remplir identifiants et mots de passe directement dans les sites et les applications, sans copier-coller. C’est plus rapide, donc on ne renonce plus au gestionnaire. L’accès reste protégé par le code PIN ou la biométrie de l’application.",
+  "q19-c": "Le navigateur du téléphone est, comme celui de l’ordinateur, une cible des logiciels voleurs d’identifiants. Multiplier les endroits où les mots de passe sont enregistrés multiplie les risques. Il vaut mieux garder une seule source : le gestionnaire.",
+
+  "q20-a": "Un mot de passe inventé, fait d’un mot et d’une année, est l’un des premiers testés par les attaquants. Facile à retenir veut dire facile à deviner. Et sans adresse de site, l’extension ne reconnaît pas l’identifiant.",
+  "q20-b": "L’adresse du site est utile, car elle permet à l’extension de proposer l’identifiant au bon endroit. Mais le mot de passe reste faible. Les deux points doivent être corrigés ensemble.",
+  "q20-c": "Le générateur crée un mot de passe long, aléatoire et unique, que personne n’a besoin de retenir puisque le gestionnaire le garde. L’adresse exacte du site permet à l’extension de remplir l’identifiant seulement au bon endroit. C’est la bonne manière d’ajouter un identifiant.",
+
+  "q21-a": "Désactiver un alias arrête les e-mails sans rien détruire. C’est réversible : on peut le réactiver si le site doit envoyer un message important, comme une réinitialisation de mot de passe. Supprimer est définitif.",
+  "q21-b": "Une suppression ne peut pas être annulée. Si le compte du site est lié à cet alias, les e-mails de récupération n’arriveront plus nulle part. Désactiver donne le même résultat contre le spam, avec la possibilité de revenir en arrière.",
+  "q21-c": "Laisser faire ne résout rien : le spam continue, et il peut contenir des e-mails d’hameçonnage. L’alias permet justement de couper la source en un clic.",
+
+  "q22-a": "Une passkey n’est pas un mot de passe : il n’y a rien à choisir ni à retenir. Chercher à la rendre facile à retenir montre un malentendu sur son fonctionnement, et pousse à retomber dans de vieilles habitudes.",
+  "q22-b": "Une passkey est une paire de clés cryptographiques : le secret reste dans le coffre et n’est jamais envoyé au site. Elle est liée à l’adresse du site, donc un faux site ne peut pas l’obtenir. C’est une protection forte contre l’hameçonnage, sans rien avoir à taper.",
+  "q22-c": "Un mot de passe peut être volé par un faux site ou lors d’une fuite, ce que la passkey évite. La refuser par principe laisse le compte exposé aux mêmes risques qu’avant. La passkey est une amélioration, pas un risque.",
+
+  "q23-a": "Une passkey qui vient d’être créée n’est pas forcément utilisable. Un problème d’enregistrement ne se voit qu’au moment de s’en servir. Mieux vaut le découvrir tout de suite que le jour où l’on en a besoin.",
+  "q23-b": "Supprimer l’ancien mot de passe avant d’avoir testé la passkey coupe la seule voie de secours. Si la passkey échoue, on est bloqué hors de son compte. On teste d’abord, on décide ensuite.",
+  "q23-c": "Se déconnecter puis se reconnecter avec la passkey prouve qu’elle fonctionne vraiment. Le test se fait pendant que l’ancien accès existe encore, donc sans risque. C’est le bon réflexe avec tout nouveau moyen de connexion.",
+
+  "q24-a": "Un mot de passe apparu dans une fuite est connu des attaquants : c’est le risque le plus urgent, surtout sur un compte important. Les mots de passe réutilisés viennent ensuite, car une seule fuite ouvre plusieurs comptes. Les mots de passe faibles se renforcent en dernier.",
+  "q24-b": "Les mots de passe faibles sont à corriger, mais ils ne sont pas le plus pressant. Pendant ce temps, un mot de passe déjà fuité peut être utilisé par un attaquant. On traite d’abord ce qui est déjà exposé.",
+  "q24-c": "Pass Monitor existe pour signaler ce qui est exposé ou fragile. L’ignorer laisse en place des mots de passe déjà compromis. Ses alertes méritent d’être lues, puis traitées dans l’ordre du risque."
 };

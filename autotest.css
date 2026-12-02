@@ -52,6 +52,9 @@
 }
 .lien-accueil-bureau:hover { color: #fff; text-decoration: underline; }
 
+/* À l'étape 4, la bulle de dialogue occupe le haut de la colonne (voir preparerEtape4 dans autotest.js) */
+.bureau.avec-bulle { --reserve-haut: 112px; }
+
 /* ---------- Colonne de gauche (objets posés en bas) ---------- */
 .colonne {
   container-type: inline-size;        /* permet d'utiliser cqw pour les tailles */
@@ -118,25 +121,33 @@
 }
 
 /* --- Faux calepin --- */
-.calepin {
+/* ---- Papier partagé : le petit calepin ET le calepin ouvert (.carnet-page) ----
+   Toutes les dimensions sont en em (1em = 1 % de la largeur du calepin, voir --largeur) :
+   agrandir le calepin = changer UNE valeur (--largeur), le papier suit.
+   (Les unités cqw ne marchent pas sur l'élément conteneur lui-même, d'où les em ici.) */
+.calepin,
+.carnet {
+  --ombre: 0 1.1em 3em rgba(0, 0, 0, 0.4);
   container-type: inline-size;
   position: relative;
-  /* Environ le double de l'ancienne taille, limité à la largeur de la colonne pour ne rien couper */
-  width: min(98cqw, 60vh);
   aspect-ratio: 5 / 4;
-  flex: none;
-  transform: rotate(-2.5deg);          /* léger angle */
+  font-size: calc(var(--largeur) / 100);
+  border-radius: 0.6em;
+  box-shadow: var(--ombre);
+}
+.calepin,
+.carnet-page {
   /* Lignes de cahier */
   background: repeating-linear-gradient(
-    #fffdf2 0, #fffdf2 17px,
-    #c9d6ee 17px, #c9d6ee 18px
+    #fffdf2 0, #fffdf2 3.2em,
+    #c9d6ee 3.2em, #c9d6ee 3.4em
   );
-  background-position: 0 28cqw;
-  border-radius: 3px;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+  background-position: 0 27.6em;
+  border-radius: 0.6em;
 }
 /* Trait de marge rouge */
-.calepin::before {
+.calepin::before,
+.carnet-page::before {
   content: "";
   position: absolute;
   top: 0; bottom: 0;
@@ -145,14 +156,15 @@
   background: rgba(214, 90, 90, 0.6);
 }
 /* Bande du haut (là où le papier est relié) */
-.calepin::after {
+.calepin::after,
+.carnet-page::after {
   content: "";
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 22cqw;
   background: #f3e7b4;
-  border-radius: 3px 3px 0 0;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);
+  border-radius: 0.6em 0.6em 0 0;
+  box-shadow: 0 0.2em 0 rgba(0, 0, 0, 0.1);
 }
 .calepin-titre {
   position: absolute;
@@ -161,6 +173,32 @@
   font: italic 8cqw Georgia, serif;
   color: #5b4a1a;
 }
+
+/* --- Faux calepin (colonne de gauche) : seuls la taille, l'angle et l'état bouton sont propres à lui --- */
+.calepin {
+  /* Environ le double de l'ancienne taille, limité à la largeur de la colonne pour ne rien couper.
+     Le 3e choix du min() ne joue que sur les écrans COURTS : il garde de la place pour l'iPhone
+     (hauteur = largeur × 2,0556) et pour le haut de la colonne (--reserve-haut : lien « ← Accueil »,
+     ou lien + bulle de dialogue à l'étape 4). 44 px = barre des tâches, 20 + 20 px = marges. */
+  --largeur: min(98cqw, 60vh,
+             calc((100vh - 84px - var(--reserve-haut, 40px) - min(calc((22vw - 24px) * 0.48), 22vh) * 2.0556) / 0.8));
+  width: var(--largeur);
+  flex: none;
+  transform: rotate(-2.5deg);          /* léger angle */
+  /* C'est un <button> : on annule son style par défaut. Désactivé = purement décoratif */
+  display: block;
+  padding: 0;
+  border: 0;
+  cursor: default;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+/* À l'étape 4, le calepin est actif : curseur main + léger soulèvement au survol */
+.calepin:not(:disabled) { cursor: pointer; }
+.calepin:not(:disabled):hover {
+  transform: rotate(-2.5deg) translateY(-8px);
+  box-shadow: 0 14px 24px rgba(0, 0, 0, 0.45);
+}
+.calepin:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 
 /* ---------- Fenêtre de navigateur ---------- */
 .fenetre {
@@ -212,6 +250,9 @@
   background: #f4f2fa;
   border-bottom: 1px solid #e2def0;
 }
+/* La barre d'adresse sert de « conteneur » : on peut y utiliser des cqw (largeur de la fenêtre, comme la page web).
+   Elle passe au-dessus de la page (z-index) pour que le panneau « Extensions » la recouvre. */
+.fenetre-adresse { container-type: inline-size; position: relative; z-index: 30; }
 .adresse {
   display: inline-flex;
   align-items: center;
@@ -229,6 +270,146 @@
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* ---------- Bouton « Extensions » (pièce de puzzle) et son petit panneau ---------- */
+/* À droite de la barre d'adresse : même marge à droite que le bloc utilisateur de la page web (0,8 cqw) */
+.ext-zone {
+  position: relative;
+  display: flex;                                 /* logo épinglé + bouton puzzle côte à côte */
+  align-items: center;
+  margin-left: auto;
+  margin-right: calc(0.8cqw - 14px);             /* la barre d'adresse a déjà 14 px de marge */
+}
+.ext-bouton {
+  width: max(1.9cqw, 28px);
+  height: max(1.9cqw, 28px);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: #5f6368;                                /* gris foncé */
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+.ext-bouton svg { width: max(1.2cqw, 18px); height: max(1.2cqw, 18px); fill: currentColor; }
+.ext-bouton:hover,
+.ext-bouton[aria-expanded="true"] { background: #e8eaed; }              /* survol : fond rond gris très clair */
+.ext-bouton:focus-visible { outline: 2px solid #1a73e8; outline-offset: 1px; }
+/* Aux autres étapes : décoratif (pas de survol, curseur par défaut) */
+.ext-bouton[aria-disabled="true"] { cursor: default; }
+.ext-bouton[aria-disabled="true"]:hover { background: none; }
+
+/* Le panneau se déroule sous le bouton, aligné sur son bord droit, par-dessus la page web */
+.ext-panneau {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: max(21cqw, 300px);                      /* assez large pour la ligne « SuiteSécurité » (étape 9) */
+  padding: 8px 0;
+  color: #1f1f1f;
+  background: #fff;
+  border: 1px solid #e3e3ea;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(30, 20, 80, 0.18);
+  animation: ext-ouverture 0.2s ease-out;       /* fondu + léger glissement vers le bas */
+}
+.ext-panneau[hidden] { display: none; }
+@keyframes ext-ouverture {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.ext-titre {
+  margin: 0 0 6px;
+  padding: 0 14px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  border-bottom: 1px solid #ececf3;             /* fine ligne de séparation */
+}
+.ext-entree {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+.ext-entree:hover { background: #f1f3f4; }                               /* survol : fond gris très clair */
+.ext-entree:focus-visible { outline: 2px solid #1a73e8; outline-offset: -2px; }
+.ext-entree svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: #5f6368;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* ----- Étape 9 : logo épinglé, ligne « SuiteSécurité » et petit menu « ⋯ » ----- */
+.ext-defs { position: absolute; }                /* le dessin du logo (symbol) reste invisible */
+/* Logo épinglé : même taille cliquable que le bouton puzzle (la règle .ext-bouton), il apparaît avec un petit rebond */
+.ext-epingle[hidden] { display: none; }
+.ext-epingle { animation: ext-rebond 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.ext-epingle svg { width: max(1.3cqw, 18px); height: max(1.3cqw, 18px); }
+@keyframes ext-rebond {
+  from { transform: scale(0); }
+  to   { transform: scale(1); }
+}
+.ext-ligne-ss {
+  position: relative;                            /* le petit menu se place par rapport à la ligne */
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+}
+.ext-ligne-ss[hidden] { display: none; }
+.ext-logo { width: max(2.2cqw, 30px); height: max(2.2cqw, 30px); }
+.ext-ss-texte { display: flex; flex-direction: column; min-width: 0; }
+.ext-ss-texte strong { font-size: 13px; font-weight: 600; color: #1f1f1f; }
+.ext-ss-texte span { font-size: 11px; line-height: 1.35; color: #5f6368; }   /* texte gris, sur 2 lignes */
+.ext-options {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: #5f6368;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+.ext-options svg { width: 18px; height: 18px; fill: currentColor; }
+.ext-options:hover,
+.ext-options[aria-expanded="true"] { background: #e8eaed; }
+.ext-options:focus-visible { outline: 2px solid #1a73e8; outline-offset: 1px; }
+.ext-trait { margin: 6px 0; border: 0; border-top: 1px solid #ececf3; }
+/* Petit menu : sous le bouton « ⋯ », au-dessus du panneau */
+.ext-menu {
+  position: absolute;
+  top: calc(100% - 4px);
+  right: 10px;
+  z-index: 5;
+  min-width: 230px;
+  padding: 4px 0;
+  background: #fff;
+  border: 1px solid #e3e3ea;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(30, 20, 80, 0.18);
+  animation: ext-menu-ouverture 0.15s ease-out;  /* fondu + léger glissement */
+}
+.ext-menu[hidden] { display: none; }
+@keyframes ext-menu-ouverture {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 /* ---------- La page web simulée ---------- */
@@ -332,18 +513,19 @@
 }
 .carre {
   position: relative;                  /* pour placer le badge « Nouveau » */
-  width: 10cqw;
-  height: 10cqw;
+  width: 7.5cqw;                       /* 10 cqw × 0,75 */
+  height: 7.5cqw;
+  margin-top: 1.25cqw;                 /* (10 - 7,5) / 2 : le centre de l'icône ne bouge pas */
   display: grid;
   place-items: center;
   background: #fff;
-  border-radius: 2.8cqw;
-  box-shadow: 0 1cqw 3cqw rgba(109, 63, 214, 0.18);   /* ombre douce teintée de violet */
+  border-radius: 2.1cqw;
+  box-shadow: 0 0.75cqw 2.25cqw rgba(109, 63, 214, 0.18);   /* ombre douce teintée de violet */
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 .service:hover .carre {
-  transform: translateY(-0.6cqw);
-  box-shadow: 0 1.6cqw 4cqw rgba(109, 63, 214, 0.28);
+  transform: translateY(-0.45cqw);
+  box-shadow: 0 1.2cqw 3cqw rgba(109, 63, 214, 0.28);
 }
 .service:focus-visible,
 .parametres:focus-visible { outline: 2px solid #6d3fd6; outline-offset: 4px; border-radius: 8px; }
@@ -371,10 +553,10 @@
 /* Badge « Nouveau » sur l'angle supérieur droit, qui dépasse un peu */
 .badge {
   position: absolute;
-  top: -1.4cqw;
-  right: -3.2cqw;
-  padding: 0.3cqw 1.4cqw;
-  font-size: max(1.7cqw, 8px);
+  top: -1.05cqw;
+  right: -2.4cqw;
+  padding: 0.225cqw 1.05cqw;
+  font-size: max(1.275cqw, 6px);
   font-weight: 800;
   color: #2a1d55;
   background: #e5dcff;
@@ -465,7 +647,1865 @@
 .taskbar-heure { font-size: 14px; color: #fff; }
 
 /* =====================================================
-   ÉTAPE 2 (provisoire) : une carte centrée
+   VUES DU FAUX NAVIGATEUR (accueil des services / page Compte)
+   Chaque vue remplit toute la zone de page ; une seule est visible.
+   ===================================================== */
+.vue {
+  position: absolute;
+  inset: 0;
+}
+.vue[hidden] { display: none !important; }
+
+/* =====================================================
+   VUE « COMPTE » (étape 2)
+   Positions en % de la zone de page, tailles en cqw (largeur de la zone).
+   Le texte ne descend jamais sous 11 px.
+   ===================================================== */
+.vue-compte {
+  container-type: inline-size;         /* active les cqw pour toute la page Compte */
+  background: #f5f5f8;
+  color: #1d1a3a;
+  overflow: hidden;
+}
+/* Enveloppe : les cqw ne marchent que dans les ENFANTS du conteneur, d'où ce div */
+.c-page {
+  --t: max(1.05cqw, 11px);             /* taille de texte normale */
+  --t-fort: max(1.25cqw, 12px);        /* texte un peu plus grand */
+  position: absolute;
+  inset: 0;
+  font-size: var(--t);
+}
+.vue-compte svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.vue-compte button { font: inherit; cursor: pointer; }
+.vue-compte button:focus-visible { outline: 2px solid #6d4aff; outline-offset: 2px; }
+
+/* ---------- Menu latéral gauche (≈ 14 % de la largeur) ---------- */
+.c-menu {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 14%;
+  display: flex;
+  flex-direction: column;
+  background: #1b1650;
+  color: #d8d4f5;
+}
+.c-menu-haut {
+  flex: none;
+  height: 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5cqw;
+  padding: 0 1cqw;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.c-menu-titre { font-weight: 700; line-height: 1.15; color: #fff; }
+.c-grille {
+  width: max(1.6cqw, 14px);
+  height: max(1.6cqw, 14px);
+  padding: 0;
+  color: #b9b4e6;
+  background: none;
+  border: 0;
+}
+.c-grille svg { width: 100%; height: 100%; }
+.c-menu-section { margin: 0; padding: 1.4cqw 1.6cqw 0.6cqw; color: #9a95c8; }
+.c-entree {
+  flex: none;
+  height: 6%;
+  margin: 0 0.8cqw;
+  padding: 0 0.8cqw;
+  display: flex;
+  align-items: center;
+  gap: 0.8cqw;
+  line-height: 1.15;
+  text-align: left;
+  color: #d8d4f5;
+  background: none;
+  border: 0;
+  border-radius: 0.9cqw;
+  transition: background 0.15s ease;
+}
+.c-entree:hover { background: rgba(255, 255, 255, 0.07); }
+.c-entree.actif { background: #2d2670; color: #fff; }      /* entrée sélectionnée */
+.c-entree svg { width: max(1.3cqw, 13px); height: max(1.3cqw, 13px); }
+.c-point {                                                   /* pastille orange de « Récupération » */
+  flex: none;
+  margin-left: auto;
+  width: max(0.75cqw, 8px);
+  height: max(0.75cqw, 8px);
+  border-radius: 50%;
+  background: #ff9a1f;
+}
+
+/* ---------- Bas du menu : flèche, lien, barre de stockage (collés au bord inférieur) ---------- */
+.c-menu-bas {
+  margin-top: auto;                                           /* pousse le bloc tout en bas du menu */
+  padding: 0 1.2cqw 0.9cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5cqw;
+}
+.c-menu-fleche {
+  align-self: flex-start;                                     /* alignée à gauche */
+  padding: 0;
+  font-size: 0.85em;
+  line-height: 1;
+  color: #9a95c8;                                             /* lavande */
+  background: none;
+  border: 0;
+}
+.c-menu-lien {
+  padding: 0;
+  text-align: left;
+  line-height: 1.2;
+  color: #9a95c8;                                             /* même couleur que le libellé « Compte » */
+  background: none;
+  border: 0;
+}
+.c-menu-lien:hover,
+.c-menu-fleche:hover { color: #d8d4f5; }
+/* Fine barre de stockage : piste indigo plus clair, petit remplissage violet à gauche (≈ 24 %) */
+.c-stockage {
+  width: 90%;
+  height: max(0.45cqw, 5px);
+  margin-top: 0.4cqw;
+  background: #3a3394;
+  border-radius: 99px;
+  overflow: hidden;
+}
+.c-stockage-plein { display: block; width: 24%; height: 100%; background: #8b5cf6; border-radius: 99px; }
+.c-stockage-texte {
+  display: flex;
+  flex-wrap: wrap;                                            /* si le menu est étroit, la version passe dessous */
+  justify-content: space-between;
+  gap: 0 0.6cqw;
+  color: #9a95c8;
+}
+
+/* ---------- Barre du haut ---------- */
+.c-barre {
+  position: absolute;
+  left: 14%; right: 0; top: 0;
+  height: 6%;
+  display: flex;
+  align-items: center;
+  padding: 0 0.8cqw 0 2.5cqw;
+  background: #fff;
+  border-bottom: 1px solid #e6e4ef;
+}
+.c-recherche {
+  flex: none;
+  width: 30cqw;                         /* ≈ 30 % de la largeur de la page */
+  height: 62%;
+  display: flex;
+  align-items: center;
+  gap: 0.7cqw;
+  padding: 0 1.2cqw;
+  text-align: left;
+  color: #8a869f;
+  background: #f1f1f6;
+  border: 0;
+  border-radius: 99px;
+}
+.c-recherche svg { width: max(1.3cqw, 13px); height: max(1.3cqw, 13px); }
+.c-barre-droite {
+  height: 100%;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+}
+.c-premium {
+  height: 62%;
+  display: flex;
+  align-items: center;
+  gap: 0.5cqw;
+  padding: 0 1.3cqw;
+  white-space: nowrap;
+  font-weight: 600;
+  color: #1d1a3a;
+  /* bordure dégradée turquoise / rose : fond blanc + dégradé derrière la bordure */
+  border: 2px solid transparent;
+  border-radius: 99px;
+  background: linear-gradient(#fff, #fff) padding-box, linear-gradient(90deg, #14c8c0, #ff6fae) border-box;
+}
+.c-premium svg { width: max(1.3cqw, 13px); height: max(1.3cqw, 13px); color: #14b8b0; }
+.c-user { display: flex; flex-direction: column; text-align: right; line-height: 1.2; }
+.c-user small { color: #77728a; font-size: var(--t); }
+.c-initiale {
+  height: 70%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: #6d4aff;
+  background: #e9e1ff;
+  border-radius: 50%;
+}
+
+/* ---------- Contenu : titre ---------- */
+.c-titre {
+  position: absolute;
+  left: 19%;
+  top: 11%;                             /* ≈ 13 % demandé : remonté un peu pour ne pas toucher la carte à 1920 px */
+  margin: 0;
+  font-size: max(2cqw, 16px);
+  font-weight: 800;
+}
+
+/* ---------- Carte « Offre Gratuite » ---------- */
+.c-carte-abo {
+  position: absolute;
+  left: 19%;
+  width: 77.5%;                         /* le contenu va de 19 % à 96,5 % */
+  top: 17%;
+  height: 11%;
+  background: #fff;
+  border-radius: 1.2cqw;
+  box-shadow: 0 0.15cqw 0.6cqw rgba(30, 20, 80, 0.06);
+}
+.c-gratuite {
+  position: absolute;
+  left: 2cqw;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  font-size: var(--t-fort);
+  font-weight: 700;
+}
+.c-gratuite-icone {
+  width: 3.4cqw;
+  height: 3.4cqw;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #6d4aff;
+  border-radius: 0.9cqw;
+}
+.c-gratuite-icone svg { width: 55%; height: 55%; }
+.c-stock {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.9cqw;
+}
+.c-stock-mid    { left: 55.5%; width: 21.5%; }   /* ≈ 62 % de la largeur de la page */
+.c-stock-droite { left: 78.7%; width: 19%; }     /* ≈ 80 % de la largeur de la page */
+.c-anneau { width: max(2.6cqw, 26px); height: max(2.6cqw, 26px); }
+.c-anneau circle { fill: none; stroke-width: 4; }
+.c-anneau-fond { stroke: #e3e1ee; }
+.c-anneau-val { stroke: #18c2b4; stroke-dasharray: 5 90; }   /* anneau presque vide */
+.c-stock-texte { color: #77728a; line-height: 1.25; }
+.c-stock-texte strong { display: block; color: #1d1a3a; }
+.c-info {
+  display: inline-grid;
+  width: 1.15em;
+  height: 1.15em;
+  padding: 0;
+  vertical-align: -0.2em;
+  color: #8a869f;
+  background: none;
+  border: 0;
+}
+.c-info svg { width: 100%; height: 100%; }
+
+/* ---------- Lien « Comparer… » ---------- */
+.c-lien {
+  position: absolute;
+  right: 3.5%;
+  top: 39%;
+  padding: 0;
+  font-weight: 600;
+  color: #6d4aff;
+  background: none;
+  border: 0;
+}
+.c-lien:hover { text-decoration: underline; }
+
+/* ---------- Grand panneau lavande ---------- */
+.c-panneau {
+  position: absolute;
+  left: 19%;
+  width: 77.5%;
+  top: 43%;
+  height: 49%;
+  background: #dddaec;
+  border-radius: 2cqw;
+}
+
+/* Ligne du haut du panneau */
+.c-offre-haut {
+  position: absolute;
+  left: 21%;
+  width: 73.5%;
+  top: 45%;
+  height: 8%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.c-offre-gauche { display: flex; align-items: center; gap: 1cqw; }
+.c-offre-icone {
+  width: 3.6cqw;
+  height: 3.6cqw;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+  border-radius: 1cqw;
+}
+.c-offre-icone svg { width: 62%; height: 62%; }
+.c-offre-nom { display: flex; flex-direction: column; line-height: 1.25; }
+.c-offre-nom strong { font-size: var(--t-fort); }
+.c-offre-nom small { font-size: var(--t); color: #77728a; }
+.c-offre-droite { display: flex; align-items: center; gap: 1.6cqw; }
+.c-prix-gros { color: #6d4aff; white-space: nowrap; }
+.c-prix-gros b { font-size: max(2.4cqw, 20px); font-weight: 800; }
+.c-prix-gros span { margin-left: 0.3cqw; font-size: var(--t); }
+
+/* Boutons « Changer d'abonnement » */
+.c-bouton {
+  padding: 0.8cqw 1.8cqw;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #fff;
+  background: #6d4aff;
+  border: 2px solid #6d4aff;
+  border-radius: 1cqw;
+  transition: filter 0.15s ease;
+}
+.c-bouton:hover { filter: brightness(1.12); }
+.c-bouton-contour { color: #6d4aff; background: #fff; }
+
+/* 4 petites cartes produit */
+.c-produits {
+  position: absolute;
+  left: 21%;
+  width: 73.5%;
+  top: 54%;
+  height: 13.5%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.2cqw;
+}
+.c-mini {
+  padding: 0.55cqw 0.9cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2cqw;
+  background: #fff;
+  border-radius: 1.2cqw;
+  overflow: hidden;
+}
+.c-mini-tete { display: flex; align-items: center; gap: 0.5cqw; font-weight: 600; color: #6d4aff; }
+.c-mini-tete svg { width: max(1.3cqw, 13px); height: max(1.3cqw, 13px); }
+.c-mini p { margin: 0; font-weight: 700; line-height: 1.15; }
+
+/* 2 grandes cartes d'offre */
+.c-offres {
+  position: absolute;
+  left: 21%;
+  width: 73.5%;
+  top: 69%;
+  height: 18%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5cqw;
+}
+.c-offre {
+  position: relative;                   /* pour placer le badge sur le bord */
+  padding: 0.8cqw 1.4cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.4cqw;
+  background: #fff;
+  border: 2px solid transparent;
+  border-radius: 1.4cqw;
+}
+.c-offre-vedette { border-color: #6d4aff; }
+.c-offre-titre { font-size: var(--t-fort); }
+.c-offre-ligne { display: flex; align-items: center; gap: 0.9cqw; }
+.c-eco {
+  padding: 0.15cqw 0.8cqw;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #1d7a46;
+  background: #d6f5e3;
+  border-radius: 99px;
+}
+.c-badge {                              /* posé sur le bord supérieur, au centre */
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -62%);     /* un peu plus haut que le centre du bord, pour ne pas toucher le titre */
+  padding: 0.2cqw 1.2cqw;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #fff;
+  background: #6d4aff;
+  border-radius: 99px;
+}
+.c-prix b { font-size: max(2cqw, 18px); font-weight: 800; }
+.c-prix span { margin-left: 0.3cqw; color: #77728a; }
+.c-offre .c-bouton { width: 100%; margin-top: 0.2cqw; }
+
+/* =====================================================
+   CONTENU PARTAGÉ DES PAGES « COMPTE » ET « RÉCUPÉRATION »
+   Le menu et la barre du haut sont communs ; chaque page a son bloc .c-contenu.
+   ===================================================== */
+/* Le menu et la barre restent AU-DESSUS du contenu (le contenu couvre toute la zone) */
+.c-menu, .c-barre { z-index: 2; }
+.c-contenu {
+  position: absolute;
+  inset: 0;
+}
+.c-contenu[hidden] { display: none !important; }
+
+/* =====================================================
+   VUE « RÉCUPÉRATION » (étape 3)
+   Colonne étroite alignée à gauche (≈ 20 % → 82 % de la largeur de la page).
+   Seule cette zone défile : le menu et la barre du haut restent fixes.
+   ===================================================== */
+.r-defile {
+  position: absolute;
+  left: 14%; right: 0; top: 6%; bottom: 0;   /* à droite du menu, sous la barre du haut */
+  overflow-y: auto;
+  scrollbar-width: thin;                      /* barre de défilement discrète */
+  scrollbar-color: #cfcbe0 transparent;
+}
+.r-colonne {
+  width: 62cqw;                               /* 82 % - 20 % */
+  margin-left: 6cqw;                          /* 20 % - 14 % (largeur du menu) */
+  padding: 2.6cqw 0 3.5cqw;
+}
+.r-titre { margin: 0 0 0.8cqw; font-size: max(2.1cqw, 17px); font-weight: 800; }
+.r-intro { max-width: 52cqw; margin: 0 0 2cqw; line-height: 1.4; color: #6a6580; }
+.r-gris  { margin: 0; line-height: 1.4; color: #77728a; }
+
+/* Cartes blanches */
+.r-carte {
+  overflow: hidden;                           /* garde le bandeau beige dans les coins arrondis */
+  background: #fff;
+  border-radius: 1.2cqw;
+  box-shadow: 0 0.15cqw 0.6cqw rgba(30, 20, 80, 0.06);
+}
+
+/* --- Capacité de récupération : en-tête --- */
+.r-entete {
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  padding: 1.1cqw 1.6cqw;
+  white-space: nowrap;
+  border-bottom: 1px solid #ececf3;           /* fine ligne de séparation */
+}
+.r-bouclier {
+  position: relative;
+  flex: none;
+  width: max(4.4cqw, 46px);                   /* assez large pour contenir « 3/10 » */
+  height: max(4.7cqw, 48px);
+  display: grid;
+  place-items: center;
+}
+.r-bouclier svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: #e0394f;                            /* contour rouge */
+  stroke-width: 1.6;
+}
+.r-bouclier b { position: relative; margin-top: -2px; font-size: var(--t); color: #e0394f; }
+.r-cap-titre {
+  text-decoration: underline;
+  text-decoration-color: #e0394f;             /* souligné en rouge fin */
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+}
+.r-faible { display: inline-flex; align-items: center; gap: 0.3cqw; font-weight: 600; color: #e0394f; }
+.r-info { color: #e0394f; }
+/* Barre de 10 segments : 3 rouges, 7 gris */
+.r-segments { flex: 1; display: flex; gap: 0.35cqw; margin-left: 1.2cqw; }
+.r-segments span {
+  flex: 1;
+  height: max(0.5cqw, 5px);
+  background: #e4e3ec;
+  border-radius: 99px;
+}
+.r-segments .rouge { background: #e0394f; }
+
+/* --- Capacité de récupération : corps --- */
+.r-corps {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6cqw;
+  padding: 1.6cqw;
+}
+.r-corps strong { font-size: var(--t-fort); }
+.r-corps .r-gris { max-width: 52cqw; }
+.r-bouton-rose {
+  margin-top: 0.8cqw;
+  padding: 0.9cqw 2cqw;
+  font-weight: 700;
+  color: #3a1a2a;
+  background: #f3a3bb;
+  border: 0;
+  border-radius: 1cqw;
+  transition: filter 0.15s ease;
+}
+.r-bouton-rose:hover { filter: brightness(0.95); }
+
+/* --- Titres de section --- */
+.r-section { margin: 2.6cqw 0 0.4cqw; font-size: var(--t-fort); font-weight: 800; }
+.r-section-texte { margin-bottom: 1cqw; }
+
+/* --- Lignes d'options (boutons sur toute la largeur) --- */
+.r-ligne {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+  padding: 1.2cqw 1.6cqw;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  transition: background 0.15s ease;
+}
+.r-ligne + .r-ligne,
+.r-bandeau + .r-ligne { border-top: 1px solid #ececf3; }   /* trait fin entre les lignes */
+.r-ligne:hover { background: #fafafd; }
+.r-icone { width: max(1.5cqw, 15px); height: max(1.5cqw, 15px); color: #4a4560; }
+.r-nom { flex: 0 0 24cqw; font-weight: 600; }
+.r-fleche { margin-left: auto; width: max(1.2cqw, 12px); height: max(1.2cqw, 12px); color: #8a869f; }
+
+/* Pastilles de statut */
+.r-pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5cqw;
+  padding: 0.4cqw 1cqw;
+  white-space: nowrap;
+  border-radius: 99px;
+}
+.r-pastille svg { width: max(1.1cqw, 12px); height: max(1.1cqw, 12px); }
+.r-orange { color: #8a4b00; background: #fde6c8; }
+.r-orange svg { stroke: #e8870e; }
+.r-bleu { color: #1c4f8f; background: #d6e8fb; }
+.r-bleu svg { stroke: #2f7ad6; }
+
+/* --- Bandeau beige de la grande carte --- */
+.r-bandeau {
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+  padding: 1.2cqw 1.6cqw;
+  background: #f9e5cc;
+}
+.r-bandeau-icone {
+  flex: none;
+  width: max(2.2cqw, 22px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #ff9a1f;                        /* icône ⓘ orange ronde */
+  border-radius: 50%;
+}
+.r-bandeau-icone svg { width: 60%; height: 60%; stroke-width: 2.6; }
+.r-bandeau p { flex: 1; margin: 0; line-height: 1.35; font-weight: 500; color: #5a3b10; }
+.r-bouton-blanc {
+  flex: none;
+  padding: 0.7cqw 1.5cqw;
+  font-weight: 600;
+  color: #1d1a3a;
+  background: #fff;
+  border: 1px solid #ecd6b8;
+  border-radius: 1cqw;
+}
+.r-bouton-blanc:hover { background: #fffaf3; }
+
+/* --- État « complet » (étape 7) : même mise en page, couleurs vertes (classe r-etat-fort posée par autotest.js) --- */
+.r-etat-fort .r-bouclier svg { fill: #e6f6f1; stroke: #1f9e7a; }     /* bouclier vert, fond vert très pâle */
+.r-etat-fort .r-bouclier b { color: #1f9e7a; }
+.r-etat-fort .r-cap-titre { text-decoration-color: #1f9e7a; }
+.r-etat-fort .r-faible,                                              /* « Fort » (même élément que « Faible ») */
+.r-etat-fort .r-info { color: #1f9e7a; }
+.r-segments .vert { background: #25a085; }                           /* segment vert */
+.r-bouton-vert {
+  margin-top: 0.8cqw;
+  padding: 0.9cqw 2cqw;
+  font-weight: 700;
+  color: #0f5a4a;
+  background: #9fd9cf;
+  border: 0;
+  border-radius: 1cqw;
+  transition: filter 0.15s ease;
+}
+.r-bouton-vert:hover { filter: brightness(0.95); }
+/* Ligne « avec valeur » : icône, nom, valeur à partir de la moitié de la carte, date en petit gris, flèche */
+.r-ligne-valeur .r-nom { flex-basis: 25.5cqw; }
+.r-valeur { white-space: nowrap; }
+.r-date { margin-left: auto; font-size: 0.9em; color: #8a869f; white-space: nowrap; }
+.r-date + .r-fleche { margin-left: 0; }
+
+/* =====================================================
+   VUE « VÉRIFICATION » (étape 4) : pas de menu latéral
+   Elle réutilise .vue-compte (conteneur en cqw) et .c-page (variables de taille de texte).
+   Positions en % de la zone de page, tailles en cqw, texte ≥ 11 px.
+   ===================================================== */
+.vue-verif { background: linear-gradient(180deg, #ffffff 0%, #f7f7fc 100%); }
+
+/* 1. Flèche + logo, en haut à gauche */
+.v-haut {
+  position: absolute;
+  left: 2.5%;
+  top: 3%;
+  display: flex;
+  align-items: center;
+  gap: 0.8cqw;
+}
+.v-fleche {
+  padding: 0 0.4cqw;
+  font-size: max(3.2cqw, 28px);
+  font-weight: 700;
+  line-height: 1;
+  color: #6d4aff;
+  background: none;
+  border: 0;
+}
+.v-logo { padding: 0; font-size: var(--t-fort); color: #1d1a3a; background: none; border: 0; }
+.v-logo b { font-weight: 800; }
+.v-logo span { font-weight: 700; color: #6d4aff; }
+
+/* 2. Titre centré sur la colonne (46 % → 82 % de la largeur) */
+.v-titre {
+  position: absolute;
+  left: 46%;
+  width: 36%;
+  top: 10%;
+  margin: 0;
+  text-align: center;
+  font-size: max(1.9cqw, 15px);
+  font-weight: 800;
+}
+
+/* 4. Protection du compte : texte + « Faible » + barre de 10 segments */
+.v-protection {
+  position: absolute;
+  left: 46%;
+  width: 36%;
+  top: 17.5%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7cqw;
+}
+.v-protection-ligne { display: flex; align-items: center; justify-content: space-between; }
+/* Couleurs réglables : --prot-couleur (texte + bouclier) et --prot-barre (segments), posées par autotest.js */
+.v-faible { display: inline-flex; align-items: center; gap: 0.5cqw; font-weight: 800; color: var(--prot-couleur, #e0394f); }
+.v-bouclier {
+  position: relative;
+  width: max(1.9cqw, 20px);
+  height: max(2.2cqw, 23px);
+  display: grid;
+  place-items: center;
+}
+.v-bouclier svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--prot-couleur, #e0394f); stroke: none; }
+.v-bouclier b { position: relative; margin-top: -1px; font-size: var(--t); color: #fff; }
+.v-segments { display: flex; gap: 0.35cqw; }
+.v-segments span {
+  flex: 1;
+  height: max(0.45cqw, 5px);
+  background: #e4e3ec;
+  border-radius: 99px;
+}
+.v-segments .plein { background: var(--prot-barre, #e0394f); }   /* segment coloré */
+
+/* 5. Les deux « feuilles » empilées sous la carte */
+.v-feuille {
+  position: absolute;
+  top: 25%;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 0.2cqw 0.9cqw rgba(30, 20, 80, 0.08);
+}
+.v-feuille-1 { left: calc(46% + 1.2cqw); width: calc(36% - 2.4cqw); height: calc(55% + 1cqw); }
+.v-feuille-2 { left: calc(46% + 2.4cqw); width: calc(36% - 4.8cqw); height: calc(55% + 2cqw); background: #f1f0f8; }
+
+/* La carte blanche */
+.v-carte {
+  position: absolute;
+  left: 46%;
+  width: 36%;
+  top: 25%;
+  height: 55%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7cqw;
+  padding: 1.5cqw 2cqw;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 0.3cqw 1.4cqw rgba(30, 20, 80, 0.1);
+}
+/* Cadenas gris + petit badge vert à coche */
+.v-cadenas {
+  position: relative;
+  flex: none;
+  align-self: center;
+  width: max(4cqw, 36px);
+  height: max(4cqw, 36px);
+}
+.v-cadenas-icone { width: 100%; height: 100%; color: #9a96ad; stroke-width: 1.8; }
+.v-cadenas .v-cadenas-badge {              /* « .v-cadenas » en plus : pour passer devant la règle .vue-compte svg */
+  position: absolute;
+  right: -25%;
+  bottom: -2%;
+  width: 42%;
+  height: 42%;
+  fill: #2f9e6e;
+  stroke: #fff;
+  stroke-width: 2.4;
+}
+.v-carte-titre { margin: 0; text-align: center; font-size: var(--t-fort); font-weight: 800; }
+.v-carte-texte { margin: 0; line-height: 1.35; color: #4a4560; }
+.v-etiquette { margin: 0.4cqw 0 0; font-weight: 700; }   /* annule le style global de label */
+/* FAUX champ de mot de passe (ce n'est pas un <input> : voir autotest.html) */
+.champ-mdp {
+  position: relative;
+  flex: none;
+  display: flex;
+  height: max(3cqw, 32px);
+  background: #fff;
+  border: 2px solid #6d4aff;                    /* bordure violette */
+  border-radius: 0.9cqw;
+}
+/* Léger halo violet quand le champ (ou son œil) a le focus */
+.champ-mdp:focus-within { box-shadow: 0 0 0 0.3cqw rgba(109, 74, 255, 0.18); }
+/* Zone où s'affichent les caractères (reçoit le focus) */
+.champ-mdp-saisie {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 max(3cqw, 34px) 0 1cqw;           /* place à droite pour l'œil */
+  font-size: var(--t-fort);
+  color: #1d1a3a;
+  white-space: pre;
+  overflow: hidden;
+  outline: none;                                /* le halo du conteneur remplace le contour */
+  cursor: text;
+  user-select: none;                            /* texte non sélectionnable */
+  -webkit-user-select: none;
+}
+.champ-mdp-texte { white-space: pre; }
+/* Curseur clignotant simulé : visible seulement quand le champ a le focus */
+.champ-mdp-curseur {
+  display: none;
+  width: 2px;
+  height: 1.3em;
+  margin-left: 1px;
+  background: #6d4aff;
+  animation: curseur-clignote 1s steps(1) infinite;
+}
+.champ-mdp-saisie:focus .champ-mdp-curseur { display: block; }
+@keyframes curseur-clignote { 50% { opacity: 0; } }
+.v-oeil {
+  position: absolute;
+  right: 0.9cqw;
+  top: 50%;
+  transform: translateY(-50%);
+  width: max(1.8cqw, 18px);
+  height: max(1.8cqw, 18px);
+  padding: 0;
+  color: #6d4aff;
+  background: none;
+  border: 0;
+}
+.v-oeil svg { width: 100%; height: 100%; }
+.v-lien {
+  align-self: flex-start;
+  padding: 0;
+  font-weight: 600;
+  color: #6d4aff;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+}
+
+/* 6. Deux boutons en pastille sous la carte */
+.v-boutons {
+  position: absolute;
+  left: 46%;
+  width: 36%;
+  top: 85%;
+  height: max(4.8%, 32px);
+  display: flex;
+  gap: 1.2cqw;
+}
+.v-boutons button {
+  flex: 1;
+  font-weight: 700;
+  border-radius: 99px;
+  transition: filter 0.15s ease, opacity 0.15s ease;
+}
+/* Fine bordure faite avec une ombre interne (pas de vraie bordure : les deux boutons gardent exactement la même largeur) */
+.v-plus-tard { color: #1d1a3a; background: #fff; border: 0; box-shadow: inset 0 0 0 1px #dcdae8; }
+.v-plus-tard:hover { background: #f7f7fc; }
+.v-verifier {
+  color: #fff;
+  background: linear-gradient(90deg, #2f9e6e, #25a08a);
+  border: 0;
+}
+/* Grisé tant que le mot de passe n'est pas complet */
+.v-verifier:disabled { opacity: 0.4; cursor: not-allowed; filter: grayscale(0.4); }
+/* Actif : vert vif + une seule pulsation */
+.v-verifier:not(:disabled) { filter: saturate(1.25) brightness(1.05); }
+.v-verifier.pret { animation: pulsation 0.7s ease-out 1; }
+@keyframes pulsation {
+  0%   { transform: scale(1);    box-shadow: 0 0 0 0 rgba(37, 160, 138, 0.6); }
+  50%  { transform: scale(1.06); box-shadow: 0 0 0 0.9cqw rgba(37, 160, 138, 0); }
+  100% { transform: scale(1);    box-shadow: 0 0 0 0 rgba(37, 160, 138, 0); }
+}
+
+/* =====================================================
+   VUE « E-MAIL DE RÉCUPÉRATION » (étape 5)
+   Elle réutilise les composants de la vue « verification » (.v-haut, .v-titre, .v-protection,
+   .v-feuille, .v-carte, .v-boutons, .v-verifier…). Ici la carte est plus haute et s'adapte à
+   son contenu : les éléments sont donc posés les uns sous les autres (pas en position absolue)
+   et c'est la zone de page qui défile si c'est trop haut.
+   ===================================================== */
+.vue-email {
+  overflow-x: hidden;
+  overflow-y: auto;                              /* défilement vertical si la page dépasse la fenêtre */
+  scrollbar-width: thin;                         /* barre discrète */
+  scrollbar-color: #cfcbe3 transparent;
+}
+.vue-email .c-page {
+  position: relative;
+  inset: auto;
+  min-height: 100%;
+  padding-bottom: 4cqw;
+}
+/* Le haut reste en haut à gauche ; titre, protection, pile et boutons se suivent dans la colonne étroite */
+.vue-email .v-haut { top: 2.2cqw; }
+.vue-email .v-titre,
+.vue-email .v-protection,
+.vue-email .e-pile,
+.vue-email .v-boutons {
+  position: relative;                            /* dans le flux (plus en position absolue) */
+  inset: auto;
+  margin-left: 46%;
+  width: 36%;
+}
+.vue-email .v-titre { padding-top: 6cqw; }
+.vue-email .v-protection { margin-top: 2.6cqw; }
+.vue-email .e-pile { margin-top: 2cqw; }
+.vue-email .v-boutons { margin-top: 3.6cqw; height: max(3cqw, 34px); }
+
+/* La pile prend la hauteur de la carte ; les feuilles dépassent un peu sous elle */
+.vue-email .v-feuille { top: 0; }
+.vue-email .v-feuille-1 { left: 1.2cqw; right: 1.2cqw; width: auto; height: auto; bottom: -1cqw; }
+.vue-email .v-feuille-2 { left: 2.4cqw; right: 2.4cqw; width: auto; height: auto; bottom: -2cqw; }
+.vue-email .v-carte {
+  position: relative;
+  left: auto; top: auto;
+  width: auto;
+  height: auto;                                  /* s'adapte au contenu */
+  padding-bottom: 3.5cqw;                        /* espace vide en bas de la carte */
+}
+
+/* Enveloppe en haut de la carte (décorative) */
+.e-enveloppe { flex: none; align-self: center; width: max(6cqw, 56px); }
+.e-enveloppe svg { display: block; width: 100%; height: auto; }
+
+/* Liste de choix (boutons radio) */
+.e-liste { display: flex; flex-direction: column; gap: 0.8cqw; }
+.e-choix { position: relative; }
+/* Le vrai bouton radio reste dans la page (clavier, lecteurs d'écran) mais est invisible :
+   c'est le <label> qui dessine la boîte */
+.e-radio {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.e-label {
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  margin: 0;                                     /* annule le style global de label */
+  padding: 0.9cqw 1.1cqw;
+  font-weight: 400;
+  cursor: pointer;
+  background: #fff;
+  border: 1px solid #dcdae8;                     /* fine bordure gris clair */
+  border-radius: 10px;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+.e-label:hover { border-color: rgba(109, 74, 255, 0.5); }
+.e-textes { display: flex; flex-direction: column; gap: 0.2cqw; min-width: 0; }
+.e-textes strong { font-weight: 700; }
+.e-adresse { color: #6b6784; overflow-wrap: anywhere; }
+/* Rond du bouton radio */
+.e-rond {
+  flex: none;
+  width: max(1.5cqw, 16px);
+  height: max(1.5cqw, 16px);
+  background: #fff;
+  border: 2px solid #b9b5cc;
+  border-radius: 50%;
+}
+/* Choix sélectionné : bordure violette de 2 px (1 px + 1 px d'ombre), fond violet très pâle, rond rempli */
+.e-radio:checked + .e-label {
+  background: #f4f0ff;
+  border-color: #6d4aff;
+  box-shadow: inset 0 0 0 1px #6d4aff;
+}
+.e-radio:checked + .e-label .e-rond {
+  background: #6d4aff;
+  border-color: #6d4aff;
+  box-shadow: inset 0 0 0 2.5px #f4f0ff;         /* petit anneau clair autour du point violet */
+}
+/* Navigation au clavier : contour bien visible */
+.e-radio:focus-visible + .e-label { outline: 2px solid #6d4aff; outline-offset: 2px; }
+
+/* =====================================================
+   NOTES « À FAIRE » du calepin (page 1) : MÊME mise en page sur le petit calepin et le calepin ouvert.
+   Toutes les tailles sont en cqw (largeur du calepin) : le texte suit la taille du calepin.
+   Les hauteurs sont des multiples de 3,4 cqw (écart entre deux lignes du papier).
+   ===================================================== */
+.notes-liste {
+  display: block;
+  text-align: left;
+  font-family: "Segoe Script", "Comic Sans MS", cursive;   /* même écriture manuscrite que le reste */
+  font-size: 2.7cqw;
+  line-height: 3.4cqw;
+  color: #243b8f;                               /* encre bleue */
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* Sur le petit calepin : posée au même endroit que le texte du calepin ouvert (sous la bande, après la marge) */
+.calepin .notes-liste {
+  position: absolute;
+  top: 24.2cqw;
+  left: 16cqw;
+  right: 4cqw;
+}
+.notes-titre { display: block; }
+/* Une tâche : petit tiret à gauche, et si la ligne est longue, la suite passe dessous avec un retrait */
+.notes-ligne {
+  position: relative;
+  display: block;
+  padding-left: 3cqw;
+  overflow-wrap: anywhere;                      /* ne dépasse jamais du papier */
+}
+.notes-ligne::before { content: "-"; position: absolute; left: 0.6cqw; }
+/* Tâche barrée : un trait d'encre sombre (≈ 2 px) au milieu du texte, fait avec un fond en dégradé.
+   « clone » : chaque ligne de texte a son propre trait quand la tâche passe sur 2 lignes. */
+.notes-texte {
+  background: linear-gradient(#1c2b6b, #1c2b6b) no-repeat 0 58% / 0% 2px;   /* trait de longueur 0 au départ */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 0.6s ease-out, color 0.6s ease-out;           /* le trait se dessine de gauche à droite */
+}
+.notes-ligne.barre .notes-texte {
+  background-size: 100% 2px;                                                /* trait sur toute la largeur du texte */
+  color: rgba(36, 59, 143, 0.65);                                           /* texte légèrement estompé */
+}
+.notes-ligne.instant .notes-texte { transition: none; }                     /* déjà barrée : pas d'animation */
+
+/* =====================================================
+   BULLE DE DIALOGUE (étape 4) : colonne de gauche, sous « ← Accueil »
+   ===================================================== */
+.bulle-calepin {
+  position: absolute;
+  left: 16px;
+  top: 44px;
+  z-index: 6;
+  width: calc(28% - 32px);
+  max-width: 330px;
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 1.3;
+  color: #1d1a3a;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  pointer-events: none;                        /* non cliquable */
+  animation: bulle-apparition 0.4s ease-out;
+}
+.bulle-calepin[hidden] { display: none; }
+/* Petite pointe vers le bas (vers le calepin) */
+.bulle-calepin::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  border-radius: 0 0 4px 0;
+  transform: translateX(-50%) rotate(45deg);
+}
+@keyframes bulle-apparition {
+  from { opacity: 0; transform: translateY(-10px) scale(0.9); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* =====================================================
+   VUE « PHRASE DE RÉCUPÉRATION » (étape 6)
+   Elle réutilise la mise en page de la vue « email » (.vue-email) et les composants de la
+   vue « verification ». Ici : seulement la boîte de téléchargement et son bouton rond.
+   ===================================================== */
+/* Boîte de téléchargement : un <button> qui ressemble à une carte */
+.p-boite {
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+  width: 100%;
+  padding: 0.9cqw 1.1cqw;
+  text-align: left;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #dcdae8;                     /* fine bordure gris clair */
+  border-radius: 10px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.p-boite:hover { border-color: rgba(109, 74, 255, 0.5); background: #faf9ff; }
+.p-miniature { flex: none; width: max(3.4cqw, 36px); height: auto; }
+.p-textes { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.2cqw; }
+.p-textes strong { font-weight: 700; }
+.p-fichier { color: #6b6784; overflow-wrap: anywhere; }     /* peut passer sur 2 lignes */
+.p-taille { color: #6b6784; font-size: 0.9em; }
+
+/* Bouton rond (décoratif : c'est la boîte qui est le vrai bouton) */
+.p-rond {
+  position: relative;
+  flex: none;
+  width: max(2.6cqw, 30px);
+  height: max(2.6cqw, 30px);
+  color: #6d4aff;
+  background: #fff;
+  border: 1px solid #cfc9e6;                     /* contour fin */
+  border-radius: 50%;
+}
+.p-rond svg {
+  position: absolute;
+  inset: 22%;
+  width: 56%;
+  height: 56%;
+  display: none;                                 /* une seule icône à la fois (voir data-etat) */
+}
+.p-rond[data-etat="initial"] .p-ico-fleche,
+.p-rond[data-etat="charge"] .p-ico-anneau,
+.p-rond[data-etat="ok"] .p-ico-coche { display: block; }
+.p-ico-anneau { stroke-dasharray: 30 20; animation: p-tourne 0.8s linear infinite; }
+.p-ico-coche { color: #2f9e6e; stroke-width: 2.6; animation: p-coche 0.25s ease-out; }
+.p-rond[data-etat="ok"] { border-color: #2f9e6e; }
+@keyframes p-tourne { to { transform: rotate(360deg); } }
+@keyframes p-coche { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* =====================================================
+   FENÊTRE « TÉLÉCHARGEMENTS » (faux explorateur Windows 11 clair), posée sur la page web
+   Tailles en px (la fenêtre n'est pas dans une vue en cqw).
+   ===================================================== */
+/* Fond transparent : bloque les clics sur la page web derrière (sous la bulle de message, z-index 10) */
+.dl-fond { position: absolute; inset: 0; z-index: 7; background: rgba(20, 18, 40, 0.12); }
+.dl-fenetre {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  width: 55%;
+  min-width: 580px;                              /* assez large pour les noms de fichiers sur un petit écran */
+  max-width: calc(100% - 24px);
+  height: fit-content;
+  margin: auto;                                  /* centrée dans la page */
+  display: flex;
+  flex-direction: column;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  color: #1b1b1b;
+  background: #fbfbfb;
+  border: 1px solid #c9c9d1;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.4);    /* ombre portée */
+  animation: dl-ouverture 0.25s ease-out;        /* fondu + léger agrandissement */
+}
+.dl-fond[hidden],
+.dl-fenetre[hidden],
+.tache-dl[hidden] { display: none !important; }
+@keyframes dl-ouverture {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+/* Barre de titre */
+.dl-titre {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding-left: 12px;
+  background: #eef1f7;
+}
+.dl-titre-texte { flex: 1; margin-left: 8px; }
+.dl-ico { flex: none; width: 18px; height: 18px; }
+.dl-bouton-deco {
+  width: 46px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font: inherit;
+  font-size: 14px;
+  color: #1b1b1b;
+  background: none;
+  border: 0;
+}
+/* Seul « ✕ » fonctionne (rouge au survol, comme sous Windows) */
+.dl-x { cursor: pointer; }
+.dl-x:hover { color: #fff; background: #c42b1c; }
+.dl-x:focus-visible { outline: 2px solid #0067c0; outline-offset: -3px; }
+/* Barre d'adresse */
+.dl-adresse {
+  margin: 8px 12px;
+  padding: 5px 12px;
+  background: #fff;
+  border: 1px solid #dcdce4;
+  border-radius: 6px;
+}
+/* En-têtes de colonnes + lignes : même grille de 4 colonnes */
+.dl-entete,
+.dl-ligne {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 114px 76px 64px;   /* Nom prend la place restante */
+  align-items: center;
+  column-gap: 6px;
+}
+.dl-entete { padding: 4px 15px; color: #5d5d66; border-bottom: 1px solid #e4e4ea; }
+.dl-droite { text-align: right; }
+.dl-liste { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px 12px; }
+.dl-ligne {
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 6px;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+.dl-ligne span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl-nom { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.dl-ligne:hover { background: #e5f3ff; }                          /* survol */
+.dl-ligne.selection { background: #cce8ff; border-color: #7fbbe9; }  /* ligne sélectionnée */
+.dl-ligne:focus-visible { outline: 2px solid #0067c0; outline-offset: -2px; }
+
+/* Pastille « Téléchargements » dans la barre des tâches (décorative) */
+.tache-dl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  padding: 0 12px;
+  font-size: 12px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.22);
+  border-bottom: 2px solid #8b5cf6;
+}
+.tache-dl svg { width: 16px; height: 16px; }
+
+/* =====================================================
+   BULLES DE DIALOGUE de l'étape 6 : même style que .bulle-calepin (étape 4),
+   empilées dans la colonne de gauche, sous « ← Accueil »
+   ===================================================== */
+.bulles-dialogue {
+  position: absolute;
+  left: 16px;
+  top: 44px;
+  z-index: 6;
+  width: calc(28% - 32px);
+  max-width: 330px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  pointer-events: none;
+}
+/* Les bulles sont posées DANS la colonne (pas en position absolue) */
+.bulle-dialogue { position: relative; left: auto; top: auto; width: auto; max-width: none; }
+.bulle-texte { margin: 0; font-weight: 700; }
+.bulle-reponses { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.bulle-reponse {
+  position: relative;
+  padding: 7px 12px 7px 30px;                    /* place à gauche pour la coche */
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  color: #1d1a3a;
+  cursor: pointer;
+  pointer-events: auto;                          /* seules les réponses sont cliquables */
+  background: #f1edff;
+  border: 1px solid #cfc3ff;
+  border-radius: 14px;
+}
+.bulle-reponse:hover { background: #e5ddff; }
+/* Réponse sélectionnée : bordure violette de 2 px (1 px + 1 px d'ombre), fond violet très pâle, coche à gauche */
+.bulle-reponse[aria-checked="true"] {
+  background: #f4f0ff;
+  border-color: #6d4aff;
+  box-shadow: inset 0 0 0 1px #6d4aff;
+}
+.bulle-reponse[aria-checked="true"]::before {
+  content: "✓";
+  position: absolute;
+  left: 10px;
+  font-weight: 700;
+  color: #6d4aff;
+}
+.bulle-reponse:focus-visible { outline: 2px solid #6d4aff; outline-offset: 2px; }
+
+/* =====================================================
+   CALEPIN OUVERT (étape 4) : fond assombri + même calepin en grand
+   ===================================================== */
+.carnet-fond {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: rgba(8, 8, 30, 0.65);
+  animation: fond-apparition 0.25s ease-out;
+}
+.carnet-fond[hidden] { display: none; }
+@keyframes fond-apparition { from { opacity: 0; } to { opacity: 1; } }
+
+/* Le calepin ouvert réutilise le papier du petit calepin (règles « .calepin, .carnet… » plus haut) :
+   seule la taille change (--largeur), et il est droit. */
+.carnet {
+  --largeur: min(46vw, 78vh);
+  width: var(--largeur);
+  user-select: none;                           /* texte non sélectionnable (pas de copier-coller) */
+  -webkit-user-select: none;
+  font-family: "Segoe Script", "Comic Sans MS", cursive;   /* écriture manuscrite, sans police externe */
+  animation: carnet-agrandir 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+@keyframes carnet-agrandir {
+  from { opacity: 0; transform: scale(0.3) rotate(-4deg); }
+  to   { opacity: 1; transform: scale(1) rotate(0); }
+}
+/* Les pages sont posées l'une sur l'autre ; la perspective donne du relief à la page qui se tourne */
+.carnet-pages {
+  position: absolute;
+  inset: 0;
+  perspective: 150cqw;
+}
+/* Le papier (lignes, marge, bande) vient de la règle partagée « .calepin, .carnet-page » */
+.carnet-page {
+  position: absolute;
+  inset: 0;
+  /* texte posé sous la bande du haut et à droite du trait de marge, sur les lignes (pas de 3,4 cqw) */
+  padding: 24.2cqw 4cqw 3cqw 16cqw;
+  color: #243b8f;                              /* encre bleue */
+  backface-visibility: hidden;                 /* quand la page est retournée, elle disparaît */
+}
+.carnet-page p { margin: 0; font-size: 2.3cqw; line-height: 3.4cqw; }
+.carnet-mdp {
+  margin-top: 3.4cqw !important;
+  font-size: 4.6cqw !important;
+  line-height: 6.8cqw !important;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  word-break: break-all;
+}
+/* Adresse de récupération et son mot de passe : même écriture, un peu plus petits que le mot de passe.
+   Toutes les hauteurs sont des multiples de 3,4 cqw (l'écart entre deux lignes du papier). */
+.carnet-page .carnet-suite { margin-top: 3.4cqw; }
+.carnet-page .carnet-petit {
+  margin-top: 3.4cqw;
+  font-size: 3.2cqw;
+  line-height: 3.4cqw;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  word-break: break-all;
+}
+
+/* Page 1 : se tourne autour de son bord gauche */
+.carnet-page-1 {
+  transform-origin: left center;
+  transition: transform 0.6s ease;
+  /* coin inférieur droit « corné » : on coupe le coin... */
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9cqw), calc(100% - 9cqw) 100%, 0 100%);
+  outline: none;
+}
+/* ... et on dessine le coin replié */
+.carnet-coin {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 9cqw;
+  height: 9cqw;
+  background: linear-gradient(to bottom right, #e9db8c 50%, transparent 50%);
+}
+/* Survol (ou clavier : :focus-visible sur la page 1) : la page 1 se tourne et dévoile la page 2 */
+.carnet:hover .carnet-page-1,
+.carnet-page-1:focus-visible {
+  transform: rotateY(-160deg);
+}
+
+/* Bouton ✕ */
+.carnet-fermer {
+  position: absolute;
+  top: 1.2cqw;
+  right: 1.2cqw;
+  z-index: 5;
+  width: max(4.6cqw, 30px);
+  height: max(4.6cqw, 30px);
+  padding: 0;
+  font: inherit;
+  font-size: max(2.4cqw, 15px);
+  color: #243b8f;
+  cursor: pointer;
+  background: rgba(36, 59, 143, 0.1);
+  border: 0;
+  border-radius: 50%;
+}
+.carnet-fermer:hover { background: rgba(36, 59, 143, 0.2); }
+.carnet-fermer:focus-visible { outline: 2px solid #243b8f; outline-offset: 2px; }
+
+/* =====================================================
+   VUE « GESTION DES EXTENSIONS » (étape 8)
+   Elle réutilise .vue-compte (conteneur en cqw, boutons, focus). Préfixe « x- » pour tout ce qui lui est propre.
+   Le menu reste fixe, la zone de contenu (.x-defile) défile. Texte jamais sous 11 px.
+   ===================================================== */
+.vue-ext { background: #f7f6fb; }                /* lavande très pâle */
+.x-page {
+  --t: max(1.05cqw, 11px);                       /* taille de texte normale */
+  position: absolute;
+  inset: 0;
+  font-size: var(--t);
+}
+.x-defs { position: absolute; }                  /* dessins invisibles (étoiles, roue) */
+.x-gris { margin: 0; color: #6b6880; }
+
+/* ---------- Menu de gauche (≈ 18 % de la largeur) ---------- */
+.x-menu {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 18%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3cqw;
+  padding: 1.8cqw 1cqw 1cqw;
+  overflow-y: auto;
+  background: #f9f9fb;
+  border-right: 1px solid #e6e4ef;
+}
+.x-logo {                                        /* petite icône ronde dégradée */
+  width: max(2.6cqw, 28px);
+  height: max(2.6cqw, 28px);
+  margin-left: 0.4cqw;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7b5fe0, #3fb6d9);
+}
+.x-menu-titre {
+  margin: 0.5cqw 0 1.2cqw 0.4cqw;
+  font-size: max(1.7cqw, 15px);
+  font-weight: 700;
+  line-height: 1.2;
+  color: #1d1a3a;
+}
+.x-entree {
+  display: flex;
+  align-items: center;
+  gap: 0.8cqw;
+  width: 100%;
+  padding: 0.75cqw 1cqw;
+  font-size: max(1.1cqw, 12px);
+  text-align: left;
+  color: #2b2840;
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  transition: background 0.15s;
+}
+.x-entree svg { width: max(1.5cqw, 16px); height: max(1.5cqw, 16px); }
+.x-entree:hover { background: #ecebf4; }
+.x-entree.actif { color: #fff; font-weight: 700; background: #7b5fe0; }   /* grande pastille violette */
+.x-entree.actif svg.x-plein { fill: currentColor; stroke: none; }
+.x-trait { width: 100%; margin: 0.8cqw 0; border: 0; border-top: 1px solid #e0deea; }
+
+/* ---------- Zone de contenu : de 20 % à 63 % de la largeur de la page ---------- */
+.x-defile {
+  position: absolute;
+  top: 0; bottom: 0;
+  left: 18%; right: 0;
+  overflow-y: auto;
+}
+.x-colonne {
+  width: 43cqw;
+  margin-left: 2cqw;
+  padding: 1.6cqw 0 4cqw;
+}
+
+/* Ligne de recherche, alignée à droite */
+.x-recherche-ligne {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.7cqw;
+}
+.x-decouvrir { flex: none; font-size: var(--t); color: #2b2840; }
+.x-champ-zone { position: relative; flex: none; width: 19.5cqw; }
+.x-champ {
+  display: flex;
+  align-items: center;
+  height: max(2.6cqw, 30px);
+  padding: 0 0.6cqw 0 1cqw;
+  background: #fff;
+  border: 1px solid #3a3550;
+  border-radius: 999px;
+}
+.x-champ:focus-within { border-color: #7b5fe0; box-shadow: 0 0 0 2px rgba(123, 95, 224, 0.3); }
+/* « .x-champ .x-input » (plus précis) : sinon la règle globale input[type="text"] de style.css
+   (largeur 50 %, fond gris, bordure, coins) l'emporte sur celle-ci */
+.x-champ .x-input {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  color: #1d1a3a;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+}
+.x-effacer {
+  flex: none;
+  width: 1.8em;
+  height: 1.8em;
+  padding: 0;
+  font-size: 0.9em;
+  color: #5f5b73;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+.x-effacer[hidden] { display: none; }
+.x-effacer:hover { background: #ecebf4; }
+.x-loupe {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: max(2.4cqw, 28px);
+  height: max(2.4cqw, 28px);
+  padding: 0;
+  color: #6b6880;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+.x-loupe svg { width: max(1.4cqw, 16px); height: max(1.4cqw, 16px); }
+.x-loupe:hover { background: #ecebf4; }
+
+/* Liste de résultats : sous le champ, alignée sur son bord droit, au-dessus de la page.
+   Largeur ≈ 27 cqw, avec un minimum (380 px) pour que le nom, la description et le bouton « Ajouter » tiennent sur les fenêtres plus petites. */
+.x-resultats {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  width: max(27cqw, 380px);
+  padding: 6px;
+  background: #fff;
+  border: 1px solid #ebebf0;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(40, 30, 90, 0.16);
+  animation: x-ouverture 0.2s ease-out;          /* fondu + léger glissement vers le bas */
+}
+.x-resultats[hidden] { display: none; }
+@keyframes x-ouverture {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.x-res-ligne {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 8px;
+}
+.x-res-ligne:hover { background: #f7f6fb; }
+.x-res-ligne .x-ico { width: max(2.4cqw, 28px); height: max(2.4cqw, 28px); border-radius: 8px; }
+.x-res-ligne .x-ico svg { width: 60%; height: 60%; }
+.x-res-texte { min-width: 0; display: flex; flex-direction: column; }
+.x-res-texte strong { font-size: max(1.1cqw, 12px); }
+.x-res-texte .x-gris {                           /* description sur UNE ligne */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: max(0.95cqw, 11px);
+}
+
+/* ---------- Titre + bouton roue dentée ---------- */
+.x-titre-ligne {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 2cqw;
+}
+.x-titre { margin: 0; font-size: max(1.6cqw, 15px); font-weight: 600; color: #1d1a3a; }
+.x-roue {
+  display: grid;
+  place-items: center;
+  width: max(2.6cqw, 30px);
+  height: max(2.6cqw, 30px);
+  padding: 0;
+  color: #7b5fe0;
+  background: #fff;
+  border: 1.5px solid #7b5fe0;
+  border-radius: 50%;
+}
+.x-roue svg { width: 60%; height: 60%; }
+.x-roue:hover { background: #f1eefc; }
+.x-section { margin: 2.4cqw 0 0.2cqw; font-size: max(1.3cqw, 13px); font-weight: 700; color: #1d1a3a; }
+
+/* ---------- Cartes d'extensions ---------- */
+.x-carte {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.2cqw;
+  margin-top: 0.9cqw;
+  padding: 1.2cqw;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(40, 30, 90, 0.12);
+}
+.x-reco { align-items: start; }
+.x-reco > .x-bouton-ajout { align-self: center; }
+.x-ico {                                         /* icône carrée générique (couleurs ci-dessous) */
+  display: grid;
+  place-items: center;
+  width: max(3.4cqw, 36px);
+  height: max(3.4cqw, 36px);
+  color: #fff;
+  border-radius: 10px;
+}
+.x-ico svg { width: 58%; height: 58%; }
+.x-bleu   { background: #3b82f6; }
+.x-rouge  { background: #8f2f3f; }
+.x-violet { background: #8b6cf0; }
+.x-vert   { background: #2f9e6e; }
+.x-orange { background: #ef8a3c; }
+.x-carte-texte { min-width: 0; }
+.x-carte-texte p { margin: 0.2cqw 0 0; line-height: 1.4; }
+.x-nom { display: inline-flex; align-items: center; gap: 0.5cqw; font-size: max(1.2cqw, 12px); color: #1d1a3a; }
+.x-medaille { width: 1.1em; height: 1.1em; }
+.x-auteur { color: #6b6880; }
+.x-auteur span { text-decoration: underline; }
+.x-etoiles { display: flex; align-items: center; gap: 0.8cqw; }
+.x-etoiles-dessin { display: inline-flex; }
+.x-etoiles-dessin svg { width: 1.15em; height: 1.15em; }
+.x-carte-actions { display: flex; align-items: center; gap: 0.8cqw; }
+
+/* Interrupteur violet (activé) : un fond arrondi + une pastille blanche à droite */
+.x-inter {
+  position: relative;
+  width: max(3cqw, 34px);
+  height: max(1.7cqw, 19px);
+  padding: 0;
+  background: #7b5fe0;
+  border: 0;
+  border-radius: 999px;
+}
+.x-inter::after {
+  content: "";
+  position: absolute;
+  top: 2px; right: 2px;
+  height: calc(100% - 4px);
+  aspect-ratio: 1;                               /* pastille ronde */
+  background: #fff;
+  border-radius: 50%;
+}
+.x-points {
+  width: max(2.2cqw, 26px);
+  height: max(2.2cqw, 26px);
+  padding: 0;
+  font-size: 1.5em;
+  line-height: 1;
+  color: #4a4660;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+.x-points:hover { background: #ecebf4; }
+
+/* Bandeau d'information : bande lavande à gauche */
+.x-bandeau {
+  display: flex;
+  align-items: stretch;
+  margin-top: 0.9cqw;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(40, 30, 90, 0.12);
+}
+.x-bandeau-bande {
+  flex: none;
+  display: grid;
+  place-items: start center;
+  width: max(3.4cqw, 36px);
+  padding-top: 1.2cqw;
+  color: #7b5fe0;
+  background: #ece8fb;
+}
+.x-bandeau-bande svg { width: max(1.6cqw, 17px); height: max(1.6cqw, 17px); }
+.x-bandeau p { flex: 1; margin: 0; padding: 1cqw 1.2cqw; line-height: 1.45; color: #4a4660; }
+.x-lien { padding: 0; color: #7b5fe0; text-decoration: underline; background: none; border: 0; }
+.x-fermer {
+  flex: none;
+  align-self: flex-start;
+  margin: 0.6cqw;
+  width: 2em;
+  height: 2em;
+  padding: 0;
+  color: #5f5b73;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+.x-fermer:hover { background: #ecebf4; }
+
+/* Bouton pastille « Ajouter au navigateur » (blanc, bordure sombre), avec ses états */
+.x-bouton-ajout {
+  position: relative;
+  flex: none;
+  padding: 0.55cqw 1.1cqw;
+  font-size: var(--t);
+  font-weight: 500;
+  white-space: nowrap;
+  color: #1d1a3a;
+  background: #fff;
+  border: 1px solid #3a3550;
+  border-radius: 999px;
+  transition: background 0.15s;
+}
+.x-bouton-ajout:hover:not(:disabled) { background: #f1eefc; }
+.x-bouton-ajout:disabled { cursor: default; }
+.x-res-ligne .x-bouton-ajout { padding: 5px 10px; font-size: max(0.8cqw, 11px); }   /* bouton compact : la description garde de la place */
+.x-ajout-texte svg { width: 1.1em; height: 1.1em; margin-right: 0.3em; vertical-align: -0.2em; stroke-width: 2.6; }
+.x-anneau { display: none; }
+/* Chargement : le texte devient invisible (la largeur ne bouge pas) et un anneau tourne à la place */
+.x-bouton-ajout[data-etat="charge"] .x-ajout-texte { visibility: hidden; }
+.x-bouton-ajout[data-etat="charge"] .x-anneau {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 1.2em;
+  height: 1.2em;
+  margin: auto;
+  border: 2px solid #d9d3f5;
+  border-top-color: #7b5fe0;
+  border-radius: 50%;
+  animation: x-tour 0.7s linear infinite;
+}
+.x-bouton-ajout[data-etat="ajoute"] { color: #1f7a54; border-color: #2f9e6e; background: #eaf7f0; }
+@keyframes x-tour { to { transform: rotate(360deg); } }
+
+/* =====================================================
+   IPHONE : APPLI « Youvidéo » (icône du petit iPhone + iPhone agrandi au centre de l'écran)
+   ===================================================== */
+.yv-defs { position: absolute; }                 /* dessin du logo (symbol) : invisible */
+
+/* Icône « Youvidéo » du petit iPhone : un vrai bouton, avec la forme des autres icônes (.app) */
+.app-youvideo {
+  display: block;
+  width: 100%;
+  padding: 0;
+  cursor: pointer;                               /* curseur main */
+  background: none;
+  border: 0;
+  transition: transform 0.15s ease-out;
+}
+.app-youvideo svg { display: block; width: 100%; height: 100%; }
+.app-youvideo:hover { transform: translateY(-3px); }                    /* léger soulèvement */
+.app-youvideo:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Fond assombri : couvre tout l'écran, au-dessus de tout (le calepin ouvert est à 50) */
+.tel-fond {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.6);
+  animation: fond-apparition 0.25s ease-out;
+}
+.tel-fond[hidden] { display: none; }
+
+/* iPhone agrandi : réutilise l'aspect du petit (.iphone), seule la taille change.
+   « .iphone.tel-grand » : plus précis que « .iphone », il remplace sa largeur */
+.iphone.tel-grand {
+  width: auto;
+  height: min(80vh, 760px);
+  aspect-ratio: 9 / 19.5;
+  outline: none;
+  /* bords brillants discrets : fin liseré clair autour du cadre noir */
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 0 2px #2a2a33, inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  animation: tel-agrandir 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.1);        /* agrandissement + fondu */
+}
+@keyframes tel-agrandir {
+  from { opacity: 0; transform: scale(0.6); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* Écran de l'appli : clair, en colonne. 1em = 4,3 % de la largeur de l'iPhone : tout suit sa taille. */
+.iphone-ecran.yv-ecran {
+  display: flex;
+  flex-direction: column;
+  font-size: 4.3cqw;
+  color: #1d1a3a;
+  text-align: left;
+  background: #fff;
+}
+.yv-ecran svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.yv-ecran .yv-plein { fill: currentColor; stroke: none; }
+.yv-ecran .iphone-barre { background: rgba(0, 0, 0, 0.35); }              /* la barre du bas doit se voir sur fond blanc */
+.yv-gris { color: #6b6880; font-size: 0.8em; }
+
+/* 1. Barre d'état */
+.yv-statut {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 7%;
+  padding: 0 1.9em;
+  font-size: 0.9em;
+  font-weight: 600;
+}
+.yv-statut-icones { display: flex; gap: 0.3em; }
+.yv-statut-icones svg { width: 1.5em; height: 1.5em; }
+
+/* 2. En-tête de l'appli */
+.yv-entete { flex: none; display: flex; align-items: center; gap: 0.5em; padding: 0.2em 0.9em 0.6em; }
+.yv-logo { width: 1.9em; height: 1.9em; }
+.yv-entete strong { font-size: 1.15em; }
+.yv-loupe { width: 1.4em; height: 1.4em; margin-left: auto; }
+
+/* 3. Lecteur 16/9, fond noir */
+.yv-lecteur { flex: none; position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; }
+.yv-lecteur img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.yv-repli {                                      /* affiché seulement si le GIF est introuvable */
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.4em;
+  padding: 0 1em;
+  font-size: 0.8em;
+  text-align: center;
+  color: #fff;
+  background: #23233a;
+}
+.yv-repli[hidden] { display: none; }
+.yv-repli svg { width: 2.6em; height: 2.6em; }
+.yv-bas {                                        /* temps + fine barre de progression décorative */
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 0.5em 0.7em 0.5em;
+  font-size: 0.75em;
+  color: #fff;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.65));
+}
+.yv-temps { display: block; text-align: right; }
+.yv-barre { display: block; height: 3px; margin-top: 0.3em; background: rgba(255, 255, 255, 0.35); border-radius: 3px; }
+.yv-barre i { display: block; width: 35%; height: 100%; background: #6d4aff; border-radius: 3px; }
+
+/* 4. Titre et vues */
+.yv-infos { flex: none; padding: 0.7em 0.9em 0; }
+.yv-titre { margin: 0; font-size: 1.1em; font-weight: 700; line-height: 1.25; }
+.yv-infos .yv-gris { margin: 0.2em 0 0; }
+
+/* 5. Chaîne */
+.yv-chaine { flex: none; display: flex; align-items: center; gap: 0.6em; padding: 0.8em 0.9em 0; }
+.yv-rond {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.3em;
+  height: 2.3em;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #8b6cf0, #3fb6d9);
+  border-radius: 50%;
+}
+.yv-chaine-texte { display: flex; flex-direction: column; min-width: 0; font-size: 0.9em; line-height: 1.25; }
+.yv-abonner {
+  flex: none;
+  margin-left: auto;
+  padding: 0.45em 0.9em;
+  font-size: 0.85em;
+  font-weight: 600;
+  color: #fff;
+  background: #6d4aff;
+  border-radius: 99px;
+}
+
+/* 6. Petits boutons décoratifs */
+.yv-actions { flex: none; display: flex; gap: 0.5em; padding: 0.8em 0.9em 0; }
+.yv-action {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.4em 0.8em;
+  font-size: 0.8em;
+  background: #f1eff8;
+  border-radius: 99px;
+}
+.yv-action svg { width: 1.3em; height: 1.3em; }
+
+/* 7. Vidéos suggérées */
+.yv-sugg { flex: none; display: flex; gap: 0.7em; padding: 0.9em 0.9em 0; }
+.yv-mini { position: relative; flex: none; width: 36%; aspect-ratio: 16 / 9; border-radius: 0.5em; }
+.yv-mini-1 { background: linear-gradient(135deg, #7b5fe0, #3fb6d9); }
+.yv-mini-2 { background: linear-gradient(135deg, #2f9e6e, #f5a623); }
+.yv-mini span {                                  /* durée, en bas à droite */
+  position: absolute;
+  right: 0.3em;
+  bottom: 0.3em;
+  padding: 0.1em 0.35em;
+  font-size: 0.7em;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.75);
+  border-radius: 0.3em;
+}
+.yv-sugg-texte { display: flex; flex-direction: column; min-width: 0; font-size: 0.8em; line-height: 1.25; }
+.yv-sugg-texte strong { font-weight: 600; }
+
+/* =====================================================
+   ÉTAPE 10 (provisoire) : une carte centrée
    ===================================================== */
 .etape-carte {
   min-height: 100vh;
@@ -499,8 +2539,39 @@
    Pour les personnes qui ne veulent pas d'animations
    ===================================================== */
 @media (prefers-reduced-motion: reduce) {
+  .ext-panneau { animation: none; }             /* le panneau apparaît tout de suite */
+  .ext-epingle,
+  .ext-menu,
+  .tel-fond,
+  .iphone.tel-grand { animation: none; }         /* l'iPhone agrandi apparaît tout de suite */
+  .app-youvideo { transition: none; }                 /* logo et petit menu apparaissent tout de suite */
+  .x-resultats { animation: none; }             /* la liste de résultats apparaît tout de suite */
+  .x-bouton-ajout[data-etat="charge"] .x-anneau { animation: none; }   /* anneau fixe */
+  .x-entree,
+  .x-bouton-ajout { transition: none; }
+  .notes-texte { transition: none; }            /* le trait apparaît tout de suite */
   .toast { animation: none; }
   .carre,
-  .parametres { transition: none; }
+  .parametres,
+  .c-entree,
+  .c-bouton,
+  .r-bouton-rose,
+  .r-ligne,
+  .r-bouton-vert,
+  .e-label,
+  .calepin,
+  .v-boutons button { transition: none; }
+  /* Sans animation : la page 2 du calepin apparaît simplement au survol */
+  .carnet-page-1 { transition: none; }
+  .bulle-calepin,
+  .carnet-fond,
+  .carnet,
+  .v-verifier.pret { animation: none; }
+  .champ-mdp-curseur { animation: none; }       /* curseur fixe, sans clignotement */
+  .dl-fenetre,
+  .p-ico-anneau,
+  .p-ico-coche { animation: none; }            /* fenêtre sans animation d'ouverture, anneau fixe */
+  .p-boite { transition: none; }
+  .calepin:not(:disabled):hover { transform: rotate(-2.5deg); }
   .service:hover .carre { transform: none; }
 }
