@@ -16,6 +16,10 @@ const MELANGER_REPONSES = false;
 // false = on les cache jusqu'à la page de résultat final
 const MONTRER_VERDICT_DE_SUITE = false;
 
+// true  = on affiche les images sur les pages de question et de conséquence
+// false = pas d'image sur ces pages, et le contenu est centré
+const AFFICHER_IMAGES_QUESTIONS = false;
+
 // ---------- ÉTAT DU QUIZ ----------
 const app = document.getElementById("app");
 let prenom = "";         // le prénom saisi à l'accueil
@@ -62,9 +66,12 @@ function melanger(tableau) {
   return copie;
 }
 
-// Vide la page et remonte en haut
-function nouvellePage() {
+// Vide la page et remonte en haut.
+// sansImage = true : ajoute la classe "carte-sans-image" (carte étroite et centrée).
+// Sinon la classe est retirée (résultat, et questions si les images sont affichées).
+function nouvellePage(sansImage) {
   app.textContent = "";
+  app.classList.toggle("carte-sans-image", sansImage === true);
   window.scrollTo(0, 0);
 }
 
@@ -82,10 +89,9 @@ function calculerScore() {
 
 // ---------- PAGE 1 : ACCUEIL ----------
 function pageAccueil() {
-  nouvellePage();
-  app.appendChild(creerImage("accueil", "Image d'accueil du quiz"));
+  nouvellePage(true);   // pas d'image : carte étroite et centrée
   app.appendChild(el("h1", "", "Quiz : le gestionnaire de mots de passe"));
-  app.appendChild(el("p", "", "15 situations, 3 réponses possibles à chaque fois. Inscris ton prénom pour commencer : il sera envoyé avec tes résultats à la fin."));
+  app.appendChild(el("p", "", QUESTIONS.length + " situations, 3 réponses possibles à chaque fois. Inscris ton prénom pour commencer : il sera envoyé avec tes résultats à la fin."));
 
   const label = el("label", "", "Ton prénom *");
   label.setAttribute("for", "champ-prenom");
@@ -123,10 +129,12 @@ function pageAccueil() {
 
 // ---------- PAGES 2 : UNE QUESTION ----------
 function pageQuestion() {
-  nouvellePage();
+  nouvellePage(!AFFICHER_IMAGES_QUESTIONS);
   const q = QUESTIONS[numero];
 
-  app.appendChild(creerImage(q.id, "Illustration de la question " + (numero + 1)));
+  if (AFFICHER_IMAGES_QUESTIONS) {
+    app.appendChild(creerImage(q.id, "Illustration de la question " + (numero + 1)));
+  }
   app.appendChild(el("p", "progression", "Question " + (numero + 1) + " sur " + QUESTIONS.length));
   app.appendChild(el("h2", "", q.texte));
 
@@ -146,12 +154,14 @@ function pageQuestion() {
 
 // ---------- PAGES 3 : LA CONSÉQUENCE DE LA RÉPONSE CHOISIE ----------
 function pageConsequence() {
-  nouvellePage();
+  nouvellePage(!AFFICHER_IMAGES_QUESTIONS);
   const q = QUESTIONS[numero];
   const reponse = choix[numero];
 
   // Image propre à la réponse choisie : q01-a, q01-b ou q01-c
-  app.appendChild(creerImage(q.id + "-" + reponse.id, "Illustration de la conséquence"));
+  if (AFFICHER_IMAGES_QUESTIONS) {
+    app.appendChild(creerImage(q.id + "-" + reponse.id, "Illustration de la conséquence"));
+  }
   app.appendChild(el("p", "progression", "Question " + (numero + 1) + " sur " + QUESTIONS.length));
   app.appendChild(el("p", "rappel", "Ta réponse : " + reponse.texte));
 
@@ -183,7 +193,7 @@ function messageSelonScore(score) {
   if (score <= 10) {
     return "C'est un début, mais il reste du travail pour progresser. Concentre-toi sur les points que tu as manqués.";
   }
-  if (score <= 14) {
+  if (score < QUESTIONS.length) {   // il manque au moins une bonne réponse
     return "Quelques révisions sur les derniers détails et tu seras au top.";
   }
   return "Félicitations, tu as toutes les bonnes réponses ! Tu maîtrises parfaitement le sujet.";
@@ -224,11 +234,11 @@ function pageResultat() {
   });
   app.appendChild(bilan);
 
-  // Bouton pour recommencer
-  const recommencer = el("button", "bouton", "Recommencer le quiz");
-  recommencer.type = "button";
-  recommencer.addEventListener("click", pageAccueil);
-  app.appendChild(recommencer);
+  // Bouton pour quitter : retour à l'accueil, prêt pour la personne suivante
+  const boutonQuitter = el("button", "bouton", "Quitter");
+  boutonQuitter.type = "button";
+  boutonQuitter.addEventListener("click", quitter);
+  app.appendChild(boutonQuitter);
 
   // Envoi automatique du mail (une seule fois)
   function envoyer() {
@@ -239,6 +249,21 @@ function pageResultat() {
   }
   boutonRetry.addEventListener("click", envoyer);
   if (!mailEnvoye) envoyer();
+}
+
+// ---------- QUITTER ----------
+function quitter() {
+  // window.confirm affiche une boîte « OK / Annuler » et renvoie true si on clique sur OK
+  if (!mailEnvoye && !window.confirm("Tes résultats n'ont pas été envoyés. Quitter quand même ?")) {
+    return;
+  }
+  // On remet tout à zéro
+  prenom = "";
+  numero = 0;
+  choix = [];
+  ordre = [];
+  mailEnvoye = false;
+  pageAccueil();   // la page est reconstruite, donc le champ du prénom est vide
 }
 
 // ---------- ENVOI DU MAIL VIA WEB3FORMS ----------

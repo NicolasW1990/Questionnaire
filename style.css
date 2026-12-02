@@ -86,6 +86,36 @@ h1, h2 { margin-top: 0; }
   padding: 8px;
 }
 
+/* ===== Pages sans image (question et conséquence) ===== */
+/* La page prend toute la hauteur de la fenêtre, pour pouvoir centrer la carte verticalement.
+   :has(...) = « le body qui contient une carte sans image » */
+body:has(> .carte-sans-image) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+body:has(> .carte-sans-image) .lien-accueil { width: 100%; }
+
+.carte.carte-sans-image {
+  width: 100%;
+  max-width: 860px;
+  margin: auto;          /* centre horizontalement et verticalement */
+  text-align: center;
+}
+.carte-sans-image .reponses { align-items: center; }
+.carte-sans-image .reponse {
+  width: 100%;
+  max-width: 640px;      /* les trois boutons ont la même largeur */
+  text-align: center;
+}
+
+/* Accueil du quiz : champ et message d'erreur chacun sur leur ligne, centrés */
+.carte-sans-image input[type="text"] { display: block; margin: 0 auto; }
+.carte-sans-image .erreur-champ:not(:empty) {
+  display: table;        /* le fond rouge garde la largeur du texte */
+  margin: 8px auto 0;
+}
+
 /* ===== Progression ===== */
 .progression { color: rgba(255, 255, 255, 0.75); font-size: 0.9rem; margin-bottom: 8px; }
 
