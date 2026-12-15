@@ -15,7 +15,9 @@
 //  - étape 8 : page « Gestion des extensions » ; champ de recherche à saisie spéciale (il écrit « SuiteSécurité »),
 //    liste de résultats ; « Ajouter au navigateur » sur « SuiteSécurité » mène à l'étape 9
 //  - étape 9 : MÊME page que l'étape 7, mais sans bulle et avec l'icône puzzle décorative (retour à la page d'origine)
-//  - étape 10 : page provisoire (pas encore atteignable)
+//  - étape 10 : « Bravo » : le même bureau que l'étape 9 (logo épinglé, 2 tâches barrées), assombri et bloqué (inert),
+//    avec un message de félicitations au centre ; la seule sortie est le bouton « Retour au menu principal »
+//    (il apparaît ≈ 1,5 s après le 1er épinglage du logo, à l'étape 9)
 //  - iPhone : l'icône « Youvidéo » ouvre un iPhone agrandi (page de l'appli) au-dessus de tout ; clic en dehors ou Échap pour fermer
 //  - icône puzzle (étapes 7 et 9) : panneau ; à l'étape 9, ligne « SuiteSécurité » avec menu « ⋯ » pour épingler le logo à la barre d'outils
 //  - la page « Récupération » (étapes 3 et 7) est générée depuis ETATS_RECUPERATION : un objet de données par état
@@ -59,8 +61,7 @@ const RESULTATS_EXTENSIONS = [
 //    (etapeCourante et extensionDejaEpinglee sont des variables définies plus bas, lues au moment de l'appel)
 const NOTES_CALEPIN = [
   { texte: "Sécuriser mon compte en configurant la récupération", estBarree: () => etapeCourante >= 7 },
-  { texte: "Ajouter l'extension SuiteSécurité", estBarree: () => extensionDejaEpinglee },
-  { texte: "Migrer mes mdp sur SuiteSécurité", estBarree: () => false }     // jamais barrée
+  { texte: "Ajouter l'extension SuiteSécurité", estBarree: () => extensionDejaEpinglee }
 ];
 
 // ---------- LES RÉPONSES DU PERSONNAGE (étape 6, bulle de dialogue) ----------
@@ -474,6 +475,13 @@ let vueCourante = "accueil";
 // Numéro de l'étape actuelle (0 tant qu'aucune étape n'est affichée)
 let etapeCourante = 0;
 
+// ---------- L'ÉTAPE 10 : « BRAVO » ----------
+const bureau = document.getElementById("etape-bureau");        // le faux bureau (rendu inert à l'étape 10)
+const boutonBravo = document.getElementById("btn-bravo");      // le bouton « Retour au menu principal »
+// Minuteur : délai de ≈ 1,5 s entre l'épinglage du logo (étape 9) et l'arrivée à l'étape 10
+let minuteurBravo = null;
+const DELAI_BRAVO = 1500;                                       // en millisecondes
+
 // Affiche une seule vue dans la zone de page web
 // et met à jour l'onglet et l'adresse du navigateur.
 // « compte » et « recuperation » partagent le même menu et la même barre du haut :
@@ -530,10 +538,12 @@ function marquerMenu(nom) {
 // étape 3 = le MÊME bureau + vue « recuperation » ; étape 4 = le MÊME bureau + vue « verification » ;
 // étape 5 = le MÊME bureau + vue « email » ; étape 6 = le MÊME bureau + vue « phrase » ; étape 7 = le MÊME bureau + page « Récupération » complète ;
 // étape 8 = le MÊME bureau + vue « extensions » ; étape 9 = le MÊME bureau + la MÊME vue que l'étape 7 (retour à la page d'origine) ;
-// étape 10 = carte provisoire. Chaque <section> déclare ses étapes dans data-etapes.
+// étape 10 = « Bravo » : le MÊME bureau que l'étape 9 (vue « recuperation-complet »), avec le message de félicitations par-dessus.
+// Chaque <section> déclare ses étapes dans data-etapes.
 function allerEtape(numero) {
   const etapePrecedente = etapeCourante;        // d'où l'on vient (0 au démarrage)
   etapeCourante = numero;
+  clearTimeout(minuteurBravo);                  // on quitte l'étape : le passage automatique à l'étape 10 est annulé
   fermerTel(false);                             // l'iPhone agrandi (appli Youvidéo) se ferme à chaque changement d'étape
   etapes.forEach(function (section) {
     const siennes = section.dataset.etapes.split(" ");
@@ -545,10 +555,17 @@ function allerEtape(numero) {
   if (numero === 4) afficherVue("verification");
   if (numero === 5) afficherVue("email");
   if (numero === 6) afficherVue("phrase");
-  if (numero === 7 || numero === 9) afficherVue("recuperation-complet");   // l'étape 9 réutilise la vue de l'étape 7
+  if (numero === 7 || numero === 9 || numero === 10) afficherVue("recuperation-complet");   // les étapes 9 et 10 réutilisent la vue de l'étape 7
   if (numero === 8) afficherVue("extensions");
   // Arrivée à l'étape 9 depuis l'étape 8 : l'extension est ajoutée (un accès direct par #9 ne change rien)
   if (numero === 9 && etapePrecedente === 8) extensionAjoutee = true;
+  // Étape 10 (« Bravo ») : état FINAL, même si on y arrive directement par #10 :
+  // l'extension est ajoutée, le logo est épinglé et la 2e note est barrée (voir preparerExtensions et majNotes plus bas)
+  if (numero === 10) {
+    extensionAjoutee = true;
+    extensionDejaEpinglee = true;
+    majEpingle(true);                           // met extensionEpinglee à true et montre le logo dans la barre d'outils
+  }
   cacherMessage();
   // Bulle, calepin et champ du mot de passe : actifs seulement à l'étape 4 (remis à zéro à chaque arrivée)
   preparerEtape4(numero === 4);
@@ -557,14 +574,17 @@ function allerEtape(numero) {
   // Fenêtre Téléchargements, bulles et bouton de téléchargement : actifs seulement à l'étape 6 (remis à zéro à chaque arrivée)
   preparerEtape6(numero === 6);
   // Page « Récupération » complète : adresse à jour et défilement en haut à chaque arrivée sur l'étape 7 (ou 9)
-  if (numero === 7 || numero === 9) preparerEtape7();
+  if (numero === 7 || numero === 9 || numero === 10) preparerEtape7();
   // Étape 7 : bulle de dialogue (après le trait barré) et bouton puzzle actif ; ailleurs (dont l'étape 9) : bulle et panneau fermés
   preparerExtensions(numero);
   // Page « Gestion des extensions » : tout remis à zéro à chaque arrivée sur l'étape 8
   preparerEtape8(numero === 8);
   // Notes du calepin : barrées ou non (petit calepin ET calepin ouvert) ; le trait ne s'anime que si l'on
-  // ARRIVE depuis l'étape juste avant (6 → 7) ; ailleurs (#7 direct, 7 → 8 → 9, retour de 10 à 9) il est déjà là
-  majNotes(numero === etapePrecedente + 1);
+  // ARRIVE depuis l'étape juste avant (6 → 7) ; ailleurs (#7 direct, 7 → 8 → 9, étape 10, retour de 10 à 9) il est déjà là
+  majNotes(numero !== 10 && numero === etapePrecedente + 1);
+  // Étape 10 : le message « Bravo » est affiché, le bureau derrière est bloqué (inert = plus de clic, de focus ni de touche)
+  bureau.inert = numero === 10;
+  if (numero === 10) boutonBravo.focus();       // le bouton du message reçoit le focus tout de suite
   // On garde l'étape dans l'adresse (#2 à #10), pour qu'un rechargement reste sur la même étape
   history.replaceState(null, "", numero === 1 ? location.pathname + location.search : "#" + numero);
 }
@@ -882,11 +902,6 @@ document.getElementById("btn-recuperation").addEventListener("click", function (
 // Récupération qui change de page → étape 4 (page Vérification)
 document.getElementById("btn-methodes").addEventListener("click", function () {
   allerEtape(4);
-});
-
-// « Retour au bureau » (étape 10) : retour à l'étape 9 (la page « Récupération » complète, sans bulle)
-document.getElementById("btn-retour-bureau").addEventListener("click", function () {
-  allerEtape(9);
 });
 
 // =====================================================
@@ -1370,10 +1385,16 @@ boutonOptions.addEventListener("click", function () {
 
 // « Épingler à la barre d'outils » / « Détacher de la barre d'outils » : le petit menu se ferme, le panneau reste ouvert
 boutonEpingler.addEventListener("click", function () {
+  const premierEpinglage = !extensionDejaEpinglee;   // vrai seulement la toute 1ère fois (avant que la note soit marquée)
   majEpingle(!extensionEpinglee);
   if (extensionEpinglee) {                        // on vient d'épingler (pas de détacher) : la 2e note se barre, avec animation
     extensionDejaEpinglee = true;
     majNotes(true);
+    // 1ère fois seulement : ≈ 1,5 s plus tard, on passe à l'étape 10 « Bravo »
+    // (allerEtape annule ce minuteur si on quitte l'étape 9 avant la fin du délai)
+    if (premierEpinglage && etapeCourante === 9) {
+      minuteurBravo = setTimeout(function () { allerEtape(10); }, DELAI_BRAVO);
+    }
   }
   fermerMenuExt(true);
 });

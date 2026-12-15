@@ -5,9 +5,6 @@
 
 // ---------- RÉGLAGES (tu peux les modifier) ----------
 
-// Ta clé Web3Forms (à obtenir sur https://web3forms.com avec l'adresse qui doit recevoir les résultats)
-const CLE_WEB3FORMS = "VOTRE_CLE_ACCES";
-
 // true  = on mélange l'ordre des réponses A/B/C à chaque question
 // false = on garde l'ordre du fichier questions.js
 const MELANGER_REPONSES = false;
@@ -20,13 +17,19 @@ const MONTRER_VERDICT_DE_SUITE = false;
 // false = pas d'image sur ces pages, et le contenu est centré
 const AFFICHER_IMAGES_QUESTIONS = false;
 
+// ---------- RÉGLAGES DE LA NOTIFICATION ntfy.sh ----------
+// ntfy.sh est un service gratuit qui envoie une notification sur un téléphone ou un ordinateur
+// abonné au « topic » (le nom du canal) ci-dessous.
+const NTFY_URL = "https://ntfy.sh";
+const NTFY_TOPIC = "esig-mdp-resultats-k7Qx9vR2tLm4";
+
 // ---------- ÉTAT DU QUIZ ----------
 const app = document.getElementById("app");
 let prenom = "";         // le prénom saisi à l'accueil
 let numero = 0;          // numéro de la question en cours (0 = première)
 let choix = [];          // choix[i] = la réponse choisie à la question i
 let ordre = [];          // ordre[i] = les réponses de la question i, dans l'ordre affiché
-let mailEnvoye = false;  // pour ne pas envoyer le mail deux fois
+let ntfyEnvoye = false;  // pour ne pas envoyer la notification ntfy deux fois
 
 // ---------- PETITES FONCTIONS UTILES ----------
 
@@ -75,10 +78,6 @@ function nouvellePage(sansImage) {
   window.scrollTo(0, 0);
 }
 
-function bonneReponse(question) {
-  return question.reponses.find(function (r) { return r.correcte; });
-}
-
 function calculerScore() {
   let score = 0;
   for (let i = 0; i < QUESTIONS.length; i++) {
@@ -116,7 +115,7 @@ function pageAccueil() {
     ordre = QUESTIONS.map(function (q) {
       return MELANGER_REPONSES ? melanger(q.reponses) : q.reponses.slice();
     });
-    mailEnvoye = false;
+    ntfyEnvoye = false;   // nouveau passage : une nouvelle notification pourra partir
     pageQuestion();
   }
 
@@ -199,22 +198,13 @@ function messageSelonScore(score) {
   return "Félicitations, tu as toutes les bonnes réponses ! Tu maîtrises parfaitement le sujet.";
 }
 
-// ---------- PAGE FINALE : SCORE + CORRECTION + ENVOI PAR MAIL ----------
+// ---------- PAGE FINALE : SCORE + CORRECTION + NOTIFICATION ntfy ----------
 function pageResultat() {
   nouvellePage();
   const score = calculerScore();
 
-  app.appendChild(creerImage("fin", "Image de fin du quiz"));
   app.appendChild(el("h1", "", messageSelonScore(score)));
   app.appendChild(el("p", "score", score + " / " + QUESTIONS.length));
-
-  // Message sur l'envoi du mail (rempli plus bas)
-  const statut = el("p", "statut");
-  app.appendChild(statut);
-  const boutonRetry = el("button", "bouton", "Réessayer l'envoi");
-  boutonRetry.type = "button";
-  boutonRetry.hidden = true;
-  app.appendChild(boutonRetry);
 
   // Correction détaillée : pour chaque question, seulement la réponse choisie + son explication
   const bilan = el("div", "bilan");
@@ -240,90 +230,70 @@ function pageResultat() {
   boutonQuitter.addEventListener("click", quitter);
   app.appendChild(boutonQuitter);
 
-  // Envoi automatique du mail (une seule fois)
-  function envoyer() {
-    boutonRetry.hidden = true;
-    envoyerMail(statut).then(function (ok) {
-      boutonRetry.hidden = ok;
-    });
+  // Notification ntfy automatique : une seule fois par passage du test
+  if (!ntfyEnvoye) {
+    ntfyEnvoye = true;   // on le note tout de suite, pour ne jamais envoyer en double
+    envoyerResultatsNtfy(prenom, reponsesCorrectes());
   }
-  boutonRetry.addEventListener("click", envoyer);
-  if (!mailEnvoye) envoyer();
 }
 
 // ---------- QUITTER ----------
 function quitter() {
-  // window.confirm affiche une boîte « OK / Annuler » et renvoie true si on clique sur OK
-  if (!mailEnvoye && !window.confirm("Tes résultats n'ont pas été envoyés. Quitter quand même ?")) {
-    return;
-  }
   // On remet tout à zéro
   prenom = "";
   numero = 0;
   choix = [];
   ordre = [];
-  mailEnvoye = false;
+  ntfyEnvoye = false;
   pageAccueil();   // la page est reconstruite, donc le champ du prénom est vide
 }
 
-// ---------- ENVOI DU MAIL VIA WEB3FORMS ----------
-function construireMessage(score) {
-  const lettres = ["A", "B", "C"];
-  const lignes = [];
-  lignes.push("Prénom : " + prenom);
-  lignes.push("Score : " + score + " / " + QUESTIONS.length);
-  lignes.push("");
-  QUESTIONS.forEach(function (q, i) {
-    const bonne = bonneReponse(q);
-    const c = choix[i];
-    lignes.push("Question " + (i + 1) + " : " + (c.correcte ? "JUSTE" : "FAUX"));
-    lignes.push("  " + q.texte);
-    lignes.push("  Réponse choisie : " + c.texte);
-    if (!c.correcte) lignes.push("  Bonne réponse : " + bonne.texte);
-    lignes.push("");
+// ---------- NOTIFICATION ntfy.sh ----------
+
+// Envoie une notification à ntfy.sh.
+// fetch = fonction du navigateur qui envoie une requête internet (ici un POST, c'est-à-dire « envoyer des données »).
+function envoyerNtfy(titre, message, tag) {
+  fetch(NTFY_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      topic: NTFY_TOPIC,
+      title: titre,
+      message: message,
+      tags: [tag]
+    })
+  }).then(function (reponse) {
+    // Le serveur a répondu, mais avec une erreur (ex. 429) : on le note seulement dans la console
+    if (!reponse.ok) console.log("Notification non envoyée : réponse " + reponse.status);
+  }).catch(function (erreur) {
+    // Pas de connexion, etc. : rien n'est affiché à l'utilisateur, le test continue normalement
+    console.log("Notification non envoyée :", erreur);
   });
-  return lignes.join("\n");
 }
 
-async function envoyerMail(statut) {
-  statut.className = "statut";
-  statut.textContent = "Envoi de tes résultats par e-mail…";
+// Tableau de true/false, un élément par question.
+// Une question sans réponse (choix[i] vide) compte comme fausse.
+function reponsesCorrectes() {
+  return QUESTIONS.map(function (q, i) {
+    return Boolean(choix[i] && choix[i].correcte);
+  });
+}
 
-  if (CLE_WEB3FORMS === "VOTRE_CLE_ACCES") {
-    statut.className = "statut erreur";
-    statut.textContent = "Envoi impossible : la clé Web3Forms n'est pas encore configurée dans script.js.";
-    return false;
-  }
+// Construit le message (texte saisi, score, puis « bonne / mauvaise réponse » par question)
+// et l'envoie. On n'y met NI la réponse donnée NI la bonne réponse.
+// identite = texte saisi tel quel dans le champ d'identification (ici le prénom)
+function envoyerResultatsNtfy(identite, tableauCorrectes) {
+  const score = tableauCorrectes.filter(function (ok) { return ok; }).length;
+  let detail = "";
 
-  const score = calculerScore();
-  try {
-    const reponse = await fetch("https://api.web3forms.com/submit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({
-        access_key: CLE_WEB3FORMS,
-        subject: "Quiz mots de passe : " + prenom + " (" + score + "/" + QUESTIONS.length + ")",
-        from_name: "Quiz en ligne",
-        Prénom: prenom,
-        Score: score + " / " + QUESTIONS.length,
-        message: construireMessage(score)
-      })
-    });
-    const resultat = await reponse.json();
-    if (resultat.success) {
-      mailEnvoye = true;
-      statut.className = "statut ok";
-      statut.textContent = "Tes résultats ont bien été envoyés par e-mail.";
-      return true;
-    }
-    statut.className = "statut erreur";
-    statut.textContent = "Erreur d'envoi : " + resultat.message;
-    return false;
-  } catch (erreur) {
-    statut.className = "statut erreur";
-    statut.textContent = "Impossible d'envoyer : vérifie ta connexion puis réessaie.";
-    return false;
-  }
+  tableauCorrectes.forEach(function (ok, i) {
+    detail += "Question " + (i + 1) + " : " + (ok ? "bonne réponse" : "mauvaise réponse") + "\n";
+  });
+
+  // Champ vide : on écrit « Anonyme »
+  const texte = (identite && identite.trim()) ? identite.trim() : "Anonyme";
+  const message = texte + " : " + score + "/" + tableauCorrectes.length + "\n\n" + detail;
+  envoyerNtfy("Résultat autocontrôle", message, "white_check_mark");
 }
 
 // ---------- DÉMARRAGE ----------

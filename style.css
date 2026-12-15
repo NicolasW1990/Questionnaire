@@ -190,14 +190,3 @@ input[type="text"] {
 .bilan-reponse.mauvaise { background: rgba(192, 57, 43, 0.30); border-color: var(--erreur); }
 .bilan-reponse.choisie  { box-shadow: 0 0 0 3px var(--texte); }   /* entoure ton choix */
 .bilan-reponse small { display: block; margin-top: 4px; color: rgba(255, 255, 255, 0.8); }
-
-/* ===== Statut de l'envoi du mail ===== */
-.statut { margin-top: 16px; font-weight: 600; }
-.statut.ok { color: #86efac; }
-.statut.erreur {
-  display: inline-block;
-  padding: 6px 10px;
-  color: var(--texte);
-  background: var(--erreur);
-  border-radius: 6px;
-}

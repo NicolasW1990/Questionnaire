@@ -1,6 +1,6 @@
 # Quiz : le gestionnaire de mots de passe
 
-Quiz en ligne (HTML / CSS / JavaScript) : accueil avec prénom, 15 questions, une page de conséquence par réponse, puis un résultat avec correction détaillée. Les résultats sont envoyés par e-mail via [Web3Forms](https://web3forms.com).
+Quiz en ligne (HTML / CSS / JavaScript) : accueil avec prénom, 15 questions, une page de conséquence par réponse, puis un résultat avec correction détaillée. Les résultats sont envoyés automatiquement par notification [ntfy.sh](https://ntfy.sh) à l'affichage du résultat final (c'est le seul moyen de transmission).
 
 ## Fichiers
 
@@ -9,13 +9,12 @@ Quiz en ligne (HTML / CSS / JavaScript) : accueil avec prénom, 15 questions, un
 | `index.html` | Page unique qui contient le quiz |
 | `style.css` | Le design (à personnaliser) |
 | `questions.js` | Les 15 questions, réponses et conséquences |
-| `script.js` | La logique : pages, score, envoi du mail |
+| `script.js` | La logique : pages, score, notification ntfy |
 | `images/` | Les illustrations (voir ci-dessous) |
 
-## Mise en place de l'e-mail
+## Notification ntfy
 
-1. Sur https://web3forms.com, saisis l'adresse qui doit recevoir les résultats et récupère la clé d'accès.
-2. Dans `script.js`, remplace `VOTRE_CLE_ACCES` par cette clé.
+Le serveur et le topic se règlent en haut de `script.js` (`NTFY_URL` et `NTFY_TOPIC`).
 
 ## Images (format paysage 16:9, 1280 × 720 px, WebP ou JPG, moins de 150 Ko)
 
