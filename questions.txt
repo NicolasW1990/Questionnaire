@@ -7,14 +7,14 @@ B. « Ne clique pas : c’est probablement un faux site. Va directement sur le s
 C. « Transfère l’e-mail à toute l’équipe pour savoir ce qu’ils en pensent. »
 → ❌ Trois collègues cliquent sur le lien par curiosité. L’un d’eux saisit son mot de passe sur le faux site.
 
-2. Henri a collé sur son écran un post-it avec le mot de passe de l’ordinateur d’accueil. Que dites-vous à Henri ?
+2. James a collé sur son écran un post-it avec le mot de passe de l’ordinateur d’accueil. Que dites-vous à James ?
 
 A. « Garde-le, c’est pratique et personne ne regarde. »
 → ❌ Un visiteur prend le post-it en photo. Le soir même, quelqu’un se connecte au poste d’accueil.
 B. « Cache-le sous ton clavier, ce sera plus discret. »
 → ❌ Une personne du nettoyage le retrouve et le laisse traîner. Le mot de passe circule dans le bâtiment.
 C. « Enlève-le et enregistre ce mot de passe dans le gestionnaire. » ✅
-→ 😊 Le poste d’accueil n’affiche plus rien d’exposé. Henri retrouve son mot de passe en un clic, et la direction félicite l’équipe pour l’ordre du bureau.
+→ 😊 Le poste d’accueil n’affiche plus rien d’exposé. James retrouve son mot de passe en un clic, et la direction félicite l’équipe pour l’ordre du bureau.
 
 3. Karine dit : « Pas besoin de gestionnaire, j’enregistre mes mots de passe dans Chrome, c’est gratuit et déjà installé. » Que dites-vous à Karine ?
 
@@ -132,3 +132,84 @@ B. « Pas besoin de double authentification, ton mot de passe suffit. »
 → ❌ Son mot de passe fuite lors d’un hameçonnage. Sans seconde preuve d’identité, l’attaquant entre directement.
 C. « Privilégie une clé de sécurité ou une application TOTP : le SMS peut être détourné. » ✅
 → 😊 James active une application TOTP. Quand un pirate découvre son mot de passe, il reste bloqué sans le code.
+
+16. Henri vient d’activer l’A2F sur son compte Proton Pass. Il veut enregistrer ses codes de secours dans une note de son coffre, pour tout avoir au même endroit. Que dites-vous à Henri ?
+
+A. « Range-les hors du coffre, par exemple imprimés dans un endroit sûr : s’ils sont dedans, tu ne pourras pas les utiliser le jour où tu perds l’accès au coffre. » ✅
+→ 😊 Henri imprime ses codes et les range dans son classeur. Le jour où son téléphone tombe en panne, il se reconnecte avec un code de secours en quelques minutes.
+B. « Oui, garde-les dans une note du coffre, c’est le plus pratique. »
+→ ❌ Henri perd son téléphone et ne peut plus ouvrir son compte. Ses codes de secours sont dans le coffre, verrouillé derrière la même A2F : il ne peut pas les utiliser.
+C. « Prends-les en photo avec ton téléphone. »
+→ ❌ La photo se copie dans la galerie et se synchronise en ligne. Quand le téléphone est volé, les codes partent avec lui.
+
+17. Marion ouvre l’application Proton Pass, copie son mot de passe puis le colle à la main sur chaque site. Elle n’utilise pas l’extension du navigateur. Que dites-vous à Marion ?
+
+A. « Continue comme ça, c’est le plus sûr. »
+→ ❌ Le mot de passe copié reste dans le presse-papiers, où d’autres programmes peuvent le lire. Un jour, Marion le colle sur un faux site sans que rien ne l’avertisse.
+B. « N’installe pas l’extension, elle est risquée. »
+→ ❌ Marion continue à tout copier à la main. Sur un faux site, rien ne l’avertit que l’adresse est fausse, et elle y colle son mot de passe.
+C. « Installe l’extension, connecte-la et épingle-la dans le navigateur : elle remplit les champs seulement sur le bon site. » ✅
+→ 😊 Marion se connecte en un clic. Quand un faux site apparaît, l’extension ne remplit rien et Marion comprend tout de suite que quelque chose cloche.
+
+18. James a installé l’application Proton Pass sur son téléphone, mais il n’a défini aucun verrouillage : l’application s’ouvre directement. Que dites-vous à James ?
+
+A. « Active le verrouillage par code PIN ou par biométrie : si quelqu’un a ton téléphone en main, il ne pourra pas ouvrir ton coffre. » ✅
+→ 😊 James active l’empreinte digitale. Quand il prête son téléphone à un collègue, l’application reste fermée et personne ne voit ses mots de passe.
+B. « Pas besoin, ton téléphone est déjà verrouillé. »
+→ ❌ James prête son téléphone déverrouillé pour une photo. Le collègue ouvre l’application, et tout le coffre est lisible.
+C. « Mets un code facile comme 0000, ce sera plus rapide. »
+→ ❌ Un code évident se devine en quelques essais. Un collègue ouvre le coffre de James en tapant 0000.
+
+19. Karine se connecte à un site depuis son téléphone : elle ouvre Proton Pass, copie le mot de passe, change d’application et le colle. C’est long et elle abandonne parfois. Que dites-vous à Karine ?
+
+A. « Apprends-les par cœur, ce sera plus rapide. »
+→ ❌ Karine retient quelques mots de passe, les réutilise sur d’autres sites, et l’un d’eux fuite.
+B. « Définis Proton Pass comme service de remplissage automatique du téléphone : les identifiants se remplissent directement dans le site ou l’application. » ✅
+→ 😊 Karine active le remplissage automatique dans les réglages. Elle se connecte en un geste, après son code PIN ou son empreinte, sans copier-coller.
+C. « Enregistre-les dans le navigateur du téléphone. »
+→ ❌ Les mots de passe se retrouvent dans le navigateur, une cible fréquente des logiciels voleurs d’identifiants. Karine a désormais deux endroits à protéger.
+
+20. Arthur ajoute à la main un identifiant dans son coffre : il écrit le nom du site, invente le mot de passe « Printemps2024 » et laisse vide l’adresse du site. Que dites-vous à Arthur ?
+
+A. « C’est bon, c’est facile à retenir. »
+→ ❌ Le mot de passe est prévisible : un attaquant le trouve avec les variantes de saison classiques. Et sans adresse, l’extension ne propose jamais l’identifiant.
+B. « Garde ce mot de passe, mais ajoute l’adresse du site. »
+→ ❌ L’extension reconnaît maintenant le site, mais le mot de passe reste devinable. Un attaquant le trouve parmi les combinaisons les plus courantes.
+C. « Utilise le générateur pour créer un mot de passe long et unique, et note l’adresse exacte du site. » ✅
+→ 😊 Arthur génère un mot de passe de vingt caractères. L’extension le propose seule sur le bon site, et personne ne peut le deviner.
+
+21. James reçoit chaque jour des spams sur l’alias Proton Pass créé pour une inscription à une newsletter. Il veut les arrêter. Que dites-vous à James ?
+
+A. « Désactive l’alias plutôt que de le supprimer : les e-mails s’arrêtent, et tu pourras le réactiver au besoin. » ✅
+→ 😊 James désactive l’alias en un clic et les spams s’arrêtent. Deux mois plus tard, il le réactive pour récupérer l’accès à son compte sur ce site.
+B. « Supprime l’alias définitivement. »
+→ ❌ L’alias disparaît pour toujours. Deux mois plus tard, James doit réinitialiser son compte sur ce site : l’e-mail est envoyé à une adresse qui n’existe plus.
+C. « Ignore les spams, ils finiront par s’arrêter. »
+→ ❌ Les messages continuent d’arriver chaque jour. Un jour, James ouvre un e-mail d’hameçonnage noyé dans le lot.
+
+22. Marion hésite à utiliser une passkey : « Ce n’est qu’un mot de passe de plus à retenir. » Que dites-vous à Marion ?
+
+A. « Oui, choisis-en une facile à retenir. »
+→ ❌ Marion cherche un secret facile à retenir pour la passkey et finit par réutiliser un ancien mot de passe. Elle n’a rien gagné en sécurité.
+B. « Non : une passkey ne se retient pas. Elle est liée au site et enregistrée dans ton coffre, donc un faux site ne peut pas la recevoir. » ✅
+→ 😊 Marion crée une passkey. Elle se connecte sans rien taper, et sur un faux site, la passkey ne se propose même pas.
+C. « Garde ton mot de passe et refuse les passkeys, ce n’est pas fiable. »
+→ ❌ Le mot de passe reste exposé à l’hameçonnage. Un faux site le récupère, et Marion ne s’en aperçoit qu’après coup.
+
+23. Henri vient de créer une passkey sur un site de démonstration et veut passer à autre chose. Que dites-vous à Henri ?
+
+A. « Elle est créée, donc c’est sûr qu’elle fonctionne. »
+→ ❌ Un mois plus tard, la connexion par passkey échoue. Henri ne l’avait jamais testée et doit passer par la récupération de son compte.
+B. « Supprime tout de suite l’ancien mot de passe du compte. »
+→ ❌ Henri supprime le mot de passe avant d’avoir testé la passkey. Elle ne fonctionne pas, et il est bloqué hors de son compte.
+C. « Déconnecte-toi puis reconnecte-toi avec la passkey, pour vérifier qu’elle fonctionne. » ✅
+→ 😊 Henri se reconnecte en un geste avec sa passkey. Il sait qu’elle fonctionne avant de changer quoi que ce soit.
+
+24. Karine ouvre Pass Monitor : il signale un mot de passe apparu dans une fuite de données, plusieurs mots de passe réutilisés et quelques mots de passe faibles. Que dites-vous à Karine ?
+
+A. « Commence par le mot de passe compromis, surtout s’il protège un compte important, puis traite les réutilisés et enfin les faibles. » ✅
+→ 😊 Karine change d’abord le mot de passe fuité, puis les réutilisés. Pass Monitor se vide peu à peu, et le plus gros risque disparaît en premier.
+B. « Commence par les mots de passe faibles, ce sont les plus nombreux. »
+→ ❌ Karine passe l’après-midi sur des comptes sans enjeu, pendant que le mot de passe fuité reste utilisable. Un attaquant s’en sert avant elle.
+C. « Ignore Pass Monitor, il se trompe souvent. »
+→ ❌ Les alertes s’accumulent sans être lues. Le mot de passe fuité reste en place, et le compte est piraté quelques semaines plus tard.
