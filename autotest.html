@@ -17,7 +17,7 @@
   <!--  ÉTAPE 1 : le faux bureau d'ordinateur                -->
   <!-- ===================================================== -->
   <!-- Ce bureau sert pour les étapes 1 à 7 : seule la page web dans le navigateur change -->
-  <section class="etape bureau" id="etape-bureau" data-etapes="1 2 3 4 5 6 7 8 9">
+  <section class="etape bureau" id="etape-bureau" data-etapes="1 2 3 4 5 6 7 8 9 10">
 
     <!-- Petit lien discret pour revenir à l'accueil (en haut à gauche) -->
     <a class="lien-accueil-bureau" href="accueil.html">← Accueil</a>
@@ -1017,13 +1017,16 @@
   </section>
 
   <!-- ===================================================== -->
-  <!--  ÉTAPE 10 : provisoire (pas encore atteignable)       -->
+  <!--  ÉTAPE 10 : « Bravo » (fin de l'auto-test)            -->
   <!-- ===================================================== -->
-  <section class="etape etape-carte" id="etape-10" data-etapes="10" hidden>
-    <div class="carte accueil">
-      <h1>Auto-test</h1>
-      <p>Suite de l'auto-test : en construction.</p>
-      <button type="button" class="bouton" id="btn-retour-bureau">Retour au bureau</button>
+  <!-- Le bureau (étape 9, logo épinglé et 2 tâches barrées) reste affiché derrière : ce fond l'assombrit.
+       Il est PLACÉ EN DEHORS de #etape-bureau, car autotest.js rend le bureau « inert » (plus cliquable) à l'étape 10.
+       Pas de clic sur le fond, pas de touche Échap : la seule sortie est le bouton. -->
+  <section class="etape bravo-fond" id="etape-10" data-etapes="10" hidden>
+    <div class="carte accueil bravo-carte" role="dialog" aria-modal="true" aria-labelledby="bravo-titre">
+      <h1 id="bravo-titre">🎉 Bravo, tu as fini l'auto-test !</h1>
+      <!-- Un simple lien vers le menu principal (accueil.html : boutons « Questionnaire » et « Auto-test ») -->
+      <a class="bouton" id="btn-bravo" href="accueil.html">Retour au menu principal</a>
     </div>
   </section>
 

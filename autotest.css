@@ -2505,18 +2505,34 @@
 .yv-sugg-texte strong { font-weight: 600; }
 
 /* =====================================================
-   ÉTAPE 10 (provisoire) : une carte centrée
+   ÉTAPE 10 « BRAVO » : message de félicitations par-dessus le bureau assombri
    ===================================================== */
-.etape-carte {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* Fond assombri sur tout l'écran, au-dessus de tout (l'iPhone agrandi est à 60) */
+.bravo-fond {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
   padding: 16px;
+  background: rgba(0, 0, 0, 0.6);
 }
-.etape-carte .carte { width: 100%; }
-/* Le <button> doit avoir la même largeur que les liens .bouton de l'accueil */
-.accueil > button.bouton { width: 100%; }
+/* La carte (.carte et .accueil viennent de style.css et accueil.css) : largeur ≈ min(90vw, 520px) */
+.bravo-carte {
+  width: min(90vw, 520px);
+  margin: 0;
+  background: var(--fond);                       /* fond plein (le .carte normal est translucide : illisible sur le bureau) */
+  animation: bravo-apparition 0.4s ease-out;     /* léger agrandissement + fondu */
+}
+.bravo-carte h1 {
+  margin-bottom: 0;
+  font-size: 1.9rem;
+  line-height: 1.25;
+}
+@keyframes bravo-apparition {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
 
 /* =====================================================
    ÉCRAN ÉTROIT (moins de 900 px) : message à la place du bureau
@@ -2551,6 +2567,7 @@
   .x-bouton-ajout { transition: none; }
   .notes-texte { transition: none; }            /* le trait apparaît tout de suite */
   .toast { animation: none; }
+  .bravo-carte { animation: none; }             /* le message « Bravo » apparaît tout de suite */
   .carre,
   .parametres,
   .c-entree,
